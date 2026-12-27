@@ -1,12 +1,14 @@
 # Digestapi: punto de partida
 
 Resumen de la idea hablada el 2026-12-27, para retomarla en otra conversación.
-**No hay nada creado, especificado ni contratado.** «Digestapi» es solo el nombre de la carpeta.
+
+> **Actualizado el 2026-12-28:** la entrevista ya está hecha. Las decisiones vigentes están en `docs/MEMORIA.md` y prevalecen
+> sobre este documento, que se conserva por el contexto y los datos comprobados.
 
 ## Para el asistente que lo retome
 
 - Responder siempre en castellano y hacer **una sola pregunta por mensaje**, con una respuesta recomendada.
-- No programar nada todavía: primero la entrevista, después las reglas del proyecto y la especificación.
+- No programar nada todavía: primero la revisión de la ODbL y la prueba de lectura, después las especificaciones.
 - Separar lo decidido de lo propuesto: lo segundo aún no lo ha aprobado el usuario.
 - Este proyecto es independiente de Digestario (`E:\desarrollos\digestario`). No cambiar nada allí desde aquí.
 - Hacer commits, subir a GitHub, crear cuentas o instalar cosas, solo con permiso.
@@ -24,37 +26,9 @@ usarlos bien en el análisis.
 3. El producto se guarda en una **base de datos propia**, con una **API**.
 4. **Digestario** consulta primero Open Food Facts y, solo si no hay ingredientes, esa API.
 
-## Decidido por el usuario
+## Decisiones
 
-| Decisión | Motivo |
-|---|---|
-| App y proyecto aparte, en su propia carpeta | Es otra aplicación, con otro fin |
-| Base de datos propia, en vez de añadir los datos a Open Food Facts | No quiere que cualquiera pueda editar o meter mal los ingredientes |
-| Cloudflare Workers para la API y D1 para los datos | Todo en un servicio; D1 es SQLite, como en Digestario, y migrar a PostgreSQL sería sencillo |
-
-## Propuesto, sin decidir
-
-- **Lectura del texto en el móvil**, no en el servidor.
-- **Nada entra sin revisión humana**, sobre todo los alérgenos: un error de lectura puede ser un riesgo.
-- **Datos de cada producto:** código, nombre, marca, texto de ingredientes, lista separada, alérgenos, trazas y fecha de
-  revisión.
-- **Clave de escritura** solo en la app de captura; nunca en Digestario.
-- **Un dominio propio para la API:** permite cambiar de servidor sin actualizar las apps instaladas.
-- **Para poder migrar:** SQL estándar, consultas en un solo módulo, migraciones versionadas y lógica separada de Cloudflare.
-- **Contrato con versión** entre la API y Digestario, para que un cambio aquí no rompa la otra app.
-- **Exportación propia periódica** de los datos, además de lo que ofrezca D1.
-
-## Preguntas para la entrevista
-
-1. ¿Quién puede añadir y aprobar productos: solo el usuario o también personas autorizadas?
-2. ¿Qué se guarda de cada producto? ¿Se conserva la foto?
-3. ¿Con qué se lee el texto de la etiqueta?
-4. ¿Cómo se separan los ingredientes y se enlazan con el catálogo de Digestario?
-5. ¿Qué pasa cuando el fabricante cambia los ingredientes y mantiene el código?
-6. ¿La consulta de la API es pública o necesita alguna protección contra abusos?
-7. ¿Qué pasa si más adelante Open Food Facts ya tiene los ingredientes?
-8. ¿La app de captura es solo para Android? ¿Se publica o es de uso propio?
-9. ¿Qué nombre, repositorio y licencias tendrán la app y los datos?
+Las propuestas y preguntas que había aquí se resolvieron en la entrevista. Ver `docs/MEMORIA.md`.
 
 ## Lo más incierto
 
@@ -107,7 +81,7 @@ Fuentes: [Workers](https://developers.cloudflare.com/workers/platform/pricing/),
 
 - Si D1 permite elegir una región europea, y qué exige el RGPD en este caso.
 - Qué lectores de texto funcionan en el móvil sin enviar datos fuera. Digestario descartó ML Kit porque envía telemetría
-  a Google; aquí habría que decidir si se aplica la misma regla.
+  a Google; aquí se admite en la prueba de lectura.
 - Yuka tiene productos que faltan en Open Food Facts, pero no se conoce una API pública suya. No copiar sus datos sin
   permiso; sí se puede fotografiar el envase.
 - Cómo afecta la licencia ODbL a una base que se usa junto a Open Food Facts. Por prudencia, no mezclar sus datos con los
@@ -115,13 +89,7 @@ Fuentes: [Workers](https://developers.cloudflare.com/workers/platform/pricing/),
 
 ## Orden propuesto
 
-1. Entrevista y reglas del proyecto.
-2. Prueba de lectura con unas 20 etiquetas.
+1. Entrevista y constitución 1.0.0 (hechas).
+2. Revisión de la licencia ODbL del catálogo y prueba de lectura con 20 etiquetas.
 3. Especificación de la API y de la app de captura, y después programarlas.
 4. Cambio en Digestario, con su propia especificación.
-
-## Para empezar
-
-Abrir una conversación nueva en `E:\desarrollos\digestapi` y escribir:
-
-> Lee INICIO.md y empieza la entrevista, con una pregunta cada vez.

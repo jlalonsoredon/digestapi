@@ -1,7 +1,6 @@
 # Constitución de Digestapi
 
-> **Borrador, sin ratificar.** Recoge la forma de trabajar de Digestario y lo ya decidido. Los principios sobre los datos
-> se añadirán tras la entrevista, con la aprobación del responsable del proyecto.
+> Recoge lo decidido en la entrevista del 2026-12-28; el detalle está en `docs/MEMORIA.md`.
 
 Digestapi es una base de datos propia de productos con sus ingredientes, para los que no los tienen en Open Food Facts,
 con una app de captura y una API que consultará Digestario.
@@ -39,30 +38,71 @@ código lo cumple y no al revés.
 ### III. Sin secretos en el repositorio (INNEGOCIABLE)
 
 - Las claves y credenciales NUNCA pueden aparecer en el código, en el repositorio ni en logs.
+- La clave de escritura solo la tiene la app de captura. La de consulta es distinta y se añade al compilar Digestario.
 
 **Justificación:** el repositorio es público.
 
 ### IV. Fuentes con permiso
 
 - NO se importan ni se publican datos de terceros sin revisar y documentar antes sus condiciones de uso.
+- Los datos y las fotos NO se suben al repositorio.
+- NO se mezclan en un mismo producto ingredientes de Digestapi y de Open Food Facts, y siempre se indica de dónde salen.
 
-**Justificación:** la base de datos será pública o la usarán otras apps; un dato sin permiso la compromete entera.
+**Justificación:** un dato sin permiso compromete la base entera.
+
+### V. Lo desconocido nunca se presenta como seguro (INNEGOCIABLE)
+
+- Un dato que falta DEBE figurar como «sin comprobar», nunca como «no contiene».
+- Solo una persona puede marcar que la etiqueta no indica alérgenos o trazas. «Contiene» y «trazas» van separados.
+- En los productos capturados, NADA llega a la API sin revisión humana junto a la foto, con un paso obligatorio para los
+  alérgenos.
+- **Única excepción:** los datos importados de una fuente permitida pueden publicarse marcados como «sin revisar», con su
+  fuente y su año, y con alérgenos y trazas «sin comprobar». NUNCA pueden sustituir a lo aprobado por una persona.
+- Un ingrediente no reconocido queda sin identificador; NO se enlaza por parecido.
+
+**Justificación:** un error en un alérgeno puede ser un riesgo para la salud.
+
+### VI. Trazabilidad
+
+- El texto literal de la etiqueta es la referencia. La lista de ingredientes se deriva de él.
+- Cada producto aprobado DEBE guardar quién lo revisó y cuándo, y conservar su foto como prueba privada.
+- Un cambio crea una versión nueva con fecha y motivo. Las anteriores se conservan.
+- La API DEBE entregar la fecha de revisión, o la fuente y el año si el dato es importado.
+
+**Justificación:** los fabricantes cambian la receta sin cambiar el código, y cualquier dato debe poder comprobarse.
+
+### VII. Privacidad y protección de la consulta
+
+- NO se registra quién consulta qué. La IP solo se usa para limitar las peticiones.
+- La consulta exige clave y es por código de barras, de uno en uno: sin listado, búsqueda ni descarga completa.
+- La API NUNCA entrega las fotos a Digestario.
+
+**Justificación:** los productos que alguien consulta pueden revelar datos de salud, y la clave sola protege poco.
+
+### VIII. Contrato estable
+
+- La dirección de la API lleva la versión (`/v1/`). Dentro de una versión solo se añaden datos: no se quitan ni cambian de
+  significado.
+- Un cambio incompatible DEBE crear otra versión, y la anterior sigue funcionando mientras haya apps que la usen.
+
+**Justificación:** no se puede obligar a que todos los móviles se actualicen a la vez.
 
 ## Restricciones técnicas decididas
 
 - App de captura y proyecto aparte de Digestario.
+- App en Kotlin nativo, solo para Android y de uso propio.
+- API en TypeScript sobre Cloudflare Workers, con D1 para los datos y R2, en un espacio privado, para las fotos.
+- App y API en este repositorio, en carpetas separadas.
 - Base de datos propia, sin aportar los datos a Open Food Facts.
-- Cloudflare Workers para la API y D1 para los datos.
+- Copia semanal automática y descarga manual, en formato abierto y con la restauración probada.
 - Código e identificadores en inglés; interfaz, especificaciones y documentación en castellano.
+- Código con licencia MIT. Los datos no tienen licencia asignada.
 
-## Pendiente de la entrevista
+## Pendiente de comprobar
 
-- Quién añade y aprueba productos, y si nada entra sin revisión humana.
-- Tratamiento de alérgenos y trazas, y de los datos desconocidos.
-- Privacidad: qué se guarda de quien consulta la API.
-- Protección de la escritura y de la consulta.
-- Contrato con versión entre la API y Digestario.
-- Licencias del código y de los datos.
+- Qué obliga la licencia ODbL del catálogo de Digestario, antes de usarlo aquí y de especificar.
+- Las condiciones de reutilización del fichero de la AESAN, antes de importarlo.
+- La licencia de los datos, que depende de las dos anteriores.
 
 ## Flujo de trabajo y control de calidad
 
@@ -72,10 +112,11 @@ código lo cumple y no al revés.
 
 ## Gobernanza
 
+- Cada plan y cada revisión de código DEBEN comprobar que se cumple.
 - Esta constitución prevalece sobre cualquier otra práctica del proyecto. `CLAUDE.md` DEBE ser coherente con ella.
 - Si una tarea exige saltarse algún principio, se DEBE parar y preguntar. No hay excepciones implícitas.
 - **Enmiendas:** se documentan en este fichero con su impacto y las aprueba el responsable del proyecto.
 - **Versionado semántico:** MAYOR para eliminar o redefinir principios; MENOR para añadirlos o ampliarlos; PARCHE para
-  aclaraciones. La primera versión ratificada será la 1.0.0.
+  aclaraciones.
 
-**Versión**: 0.1.0 (borrador) | **Ratificada**: pendiente | **Última enmienda**: 2026-12-27
+**Versión**: 1.0.0 | **Ratificada**: 2026-12-28 | **Última enmienda**: 2026-12-28

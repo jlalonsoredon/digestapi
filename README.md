@@ -6,8 +6,8 @@ etiqueta, y una API que consultará Digestario, un diario de alimentos y molesti
 
 ## Estado
 
-En definición: todavía no hay especificaciones ni código. La idea y las preguntas abiertas están en
-[`INICIO.md`](INICIO.md).
+En definición: todavía no hay especificaciones ni código. La app de captura será para Android, en Kotlin, y la API, en
+TypeScript sobre Cloudflare Workers. El punto de partida está en [`INICIO.md`](INICIO.md).
 
 ## Desarrollo
 
@@ -16,10 +16,11 @@ escriben antes que el código y no se modifican para hacerlas pasar.
 
 Flujo por función: especificar → planificar → tareas → implementar.
 
-- Principios (borrador): [`.specify/memory/constitution.md`](.specify/memory/constitution.md)
+- Principios: [`.specify/memory/constitution.md`](.specify/memory/constitution.md)
 - Guía para el asistente de desarrollo: [`CLAUDE.md`](CLAUDE.md)
 - Estado y decisiones: [`docs/MEMORIA.md`](docs/MEMORIA.md)
 
 ## Licencia
 
-Pendiente de decidir.
+Código: [MIT](LICENSE). Los datos de productos y las fotos no se incluyen en este repositorio ni están cubiertos por esa
+licencia.

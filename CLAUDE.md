@@ -3,8 +3,9 @@
 Base de datos propia de productos con sus ingredientes, para los que no los tienen en Open Food Facts. Tendrá una app de
 captura (código de barras y foto de la etiqueta) y una API que consultará Digestario.
 
-- **Fase actual:** definición. Sin especificación aprobada y sin código.
-- La idea completa, lo propuesto y las preguntas abiertas están en `INICIO.md`.
+- **Fase actual:** definición. Entrevista general hecha; sin especificación aprobada y sin código.
+- Las decisiones están en `docs/MEMORIA.md` y los principios, en `.specify/memory/constitution.md`. `INICIO.md` es el punto
+  de partida, con el contexto y los datos comprobados.
 
 ## Forma de trabajar con el usuario
 
@@ -22,16 +23,22 @@ captura (código de barras y foto de la etiqueta) y una API que consultará Dige
 3. **Sin claves en el repositorio**, que es público, ni en logs.
 4. **Fuentes con permiso.** No importar ni publicar datos de terceros sin revisar sus condiciones de uso. `datos/` no se
    sube al repositorio.
+5. **Lo desconocido nunca se presenta como seguro.** Un dato que falta es «sin comprobar», nunca «no contiene». Lo
+   capturado no llega a la API sin revisión humana; lo importado va marcado «sin revisar» y nunca pisa lo aprobado.
+6. **Privacidad.** No registrar quién consulta qué. La API nunca entrega las fotos a Digestario.
 
 Si una tarea exige saltarse alguna regla, parar y preguntar.
 
 ## Decidido
 
-- App de captura y proyecto aparte de Digestario.
+- App de captura en Kotlin nativo, solo para Android y de uso propio.
+- API en TypeScript sobre Cloudflare Workers, con D1 para los datos y R2 para las fotos.
+- App y API en este repositorio, en carpetas separadas. Proyecto aparte de Digestario.
 - Base de datos propia, sin aportar los datos a Open Food Facts.
-- Cloudflare Workers para la API y D1 para los datos.
+- Código con licencia MIT; los datos, sin licencia todavía.
 
-El resto (lenguaje, app, lectura del texto, revisión, licencias…) está pendiente de la entrevista. No darlo por hecho.
+El resto de decisiones está en `docs/MEMORIA.md`. El lector de etiquetas se elige con la prueba de 20 etiquetas. No dar por
+hecho lo que no figure allí.
 
 ## Flujo de trabajo: Spec-Driven Development (Spec Kit)
 
