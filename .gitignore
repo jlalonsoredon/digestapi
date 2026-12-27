@@ -1,0 +1,28 @@
+# Datos de terceros: no publicar sin revisar antes sus condiciones de uso
+/datos/
+
+# Dependencias
+node_modules/
+
+# Cloudflare
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+
+# Claves y variables locales
+.env*
+!.env.example
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+
+# Compilación y pruebas
+/dist/
+coverage/
+*.tsbuildinfo
+npm-debug.*
+
+# Sistema
+.DS_Store
