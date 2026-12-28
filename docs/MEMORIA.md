@@ -11,10 +11,11 @@ Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
 - [x] Constitución 1.0.0 ratificada por el usuario el 2026-12-28.
 - [x] Revisión de la licencia ODbL del catálogo: ver `docs/licencia-odbl.md`. No queda claro que guardar solo los
   identificadores evite abrir la base.
-- [ ] Consulta a Open Food Facts sobre el catálogo: la envía el usuario. No usar el catálogo hasta tener respuesta.
+- [ ] Consulta a Open Food Facts sobre el catálogo: aplazada por el usuario el 2026-12-28. Mientras tanto, no usar el
+  catálogo ni sus identificadores.
 - [ ] Antes de importar el fichero de la AESAN: confirmar por escrito sus condiciones de reutilización.
-- [ ] Prueba de lectura con 20 etiquetas reales: guía y forma de contar aprobadas en `docs/prueba-lectura.md`; faltan las
-  fotos y los textos, que prepara el usuario.
+- [ ] Prueba de lectura con 20 etiquetas reales: guía y forma de contar aprobadas en `docs/prueba-lectura.md`; hechas
+  11 de 20; las demás fotos y textos los prepara el usuario.
 - [ ] Especificación de la API y de la app de captura.
 
 ## Decisiones
