@@ -9,9 +9,12 @@ Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
   (`origin`, `master`).
 - [x] Entrevista general (19 preguntas).
 - [x] Constitución 1.0.0 ratificada por el usuario el 2026-12-28.
-- [ ] Antes de especificar: revisar qué obliga la licencia ODbL del catálogo de Digestario si se usa aquí.
+- [x] Revisión de la licencia ODbL del catálogo: ver `docs/licencia-odbl.md`. No queda claro que guardar solo los
+  identificadores evite abrir la base.
+- [ ] Consulta a Open Food Facts sobre el catálogo: la envía el usuario. No usar el catálogo hasta tener respuesta.
 - [ ] Antes de importar el fichero de la AESAN: confirmar por escrito sus condiciones de reutilización.
-- [ ] Prueba de lectura con unas 20 etiquetas reales.
+- [ ] Prueba de lectura con 20 etiquetas reales: guía y forma de contar aprobadas en `docs/prueba-lectura.md`; faltan las
+  fotos y los textos, que prepara el usuario.
 - [ ] Especificación de la API y de la app de captura.
 
 ## Decisiones
@@ -42,6 +45,7 @@ Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
 | 2026-12-28 | API en un dominio propio, que compra el usuario antes de que Digestario la use; durante el desarrollo, la dirección gratuita de Cloudflare. Versión en la dirección (`/v1/`): dentro de una versión solo se añaden datos; un cambio incompatible crea otra y la anterior sigue funcionando | Poder cambiar de servidor o de contrato sin romper las apps instaladas |
 | 2026-12-28 | Prueba de lectura con 20 etiquetas variadas. Un lector aprueba si no omite ni inventa alérgenos en al menos 19, acierta al menos el 95 % de los ingredientes y corregir lleva menos de 2 minutos de media. Si aprueban varios: antes el lector sin telemetría, luego ML Kit y luego la IA en la nube. Si ninguno aprueba, se replantea la captura | Fijar el listón antes de ver los resultados |
 | 2026-12-28 | Nombre: Digestapi, para el proyecto, la API y la app. Código con licencia MIT. Datos y fotos, fuera del repositorio y sin licencia hasta comprobar las condiciones de la AESAN y las obligaciones de la ODbL | Si la ODbL obligara a abrir los datos, se consulta al usuario antes de usar el catálogo |
+| 2026-12-28 | Preguntar a Open Food Facts antes de usar los identificadores del catálogo. Si no responden o hay que abrir la base, Digestapi entregaría la lista solo con texto y Digestario la enlazaría | No está claro que enlazar por identificador evite la obligación de la ODbL |
 
 ## Hallazgos por valorar
 
