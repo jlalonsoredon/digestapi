@@ -6,19 +6,21 @@ import kotlin.test.assertTrue
 
 class AllergenCheckerTest {
     private val checker = AllergenChecker(
-        mapOf(
-            Allergen.GLUTEN to listOf("trigo", "cebada"),
-            Allergen.MILK to listOf("leche", "queso"),
-            Allergen.SOY to listOf("soja"),
-            Allergen.NUTS to listOf("frutos de cáscara", "nuez"),
+        IngredientTable(
+            mapOf(
+                "trigo" to setOf(Allergen.GLUTEN),
+                "cebada" to setOf(Allergen.GLUTEN),
+                "queso" to setOf(Allergen.MILK),
+                "nuez" to setOf(Allergen.NUTS),
+            ),
         ),
     )
 
-    private fun label(text: String, ingredients: AllergenWords = emptyMap(), traces: AllergenWords = emptyMap()) =
+    private fun label(text: String, ingredients: Set<Allergen> = emptySet(), traces: Set<Allergen> = emptySet()) =
         LabelReference("01", text, mapOf(Place.INGREDIENTS to ingredients, Place.TRACES to traces))
 
-    private val gluten = mapOf(Allergen.GLUTEN to listOf("trigo"))
-    private val soy = mapOf(Allergen.SOY to listOf("soja"))
+    private val gluten = setOf(Allergen.GLUTEN)
+    private val soy = setOf(Allergen.SOY)
 
     @Test
     fun `7 basta con leerlo bien una vez`() =
@@ -51,7 +53,7 @@ class AllergenCheckerTest {
 
     @Test
     fun `no cuentan tildes, mayusculas ni saltos de linea`() {
-        val nuts = mapOf(Allergen.NUTS to listOf("frutos de cáscara"))
+        val nuts = setOf(Allergen.NUTS)
         assertTrue(checker.check(label("agua", traces = nuts), "agua. PUEDEN\nCONTENER FRUTOS DE\nCASCARA").correct)
     }
 

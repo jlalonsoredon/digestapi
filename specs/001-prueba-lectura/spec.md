@@ -4,7 +4,8 @@
 
 **Creada**: 2026-12-30
 
-**Estado**: aprobada por el usuario el 2026-12-30, con las propuestas marcadas (P)
+**Estado**: aprobada por el usuario el 2026-12-30, con las propuestas marcadas (P). Cambio aprobado el mismo día: los
+alérgenos se detectan con la tabla de ingredientes, sin una lista aparte (RF-009 a RF-011)
 
 **Origen**: entrevista del 2026-12-30 (7 preguntas) y criterios aprobados el 2026-12-28 (`docs/MEMORIA.md` y
 `docs/prueba-lectura.md`).
@@ -125,12 +126,13 @@ El usuario corrige en el móvil las lecturas del lector candidato, viendo el rec
   número.
 - **RF-008**: el porcentaje de ingredientes se calcula sobre el total de las 20 etiquetas, sin redondear. El informe da
   también el de cada etiqueta.
-- **RF-009**: antes de la primera lectura se prepara, para cada etiqueta, la lista de palabras que delatan cada alérgeno,
-  separando ingredientes y trazas, y el usuario la aprueba. Lo mismo con la lista general de palabras que sirve para
-  detectar alérgenos inventados.
-- **RF-010**: un alérgeno está leído si al menos una de sus palabras aparece completa en su sitio. Solo para esto no cuentan
-  las tildes.
-- **RF-011**: una etiqueta falla en alérgenos si se omite, se inventa o se cambia de sitio al menos uno.
+- **RF-009**: los alérgenos que lleva cada etiqueta, en ingredientes y en trazas, son los que el usuario confirmó en su texto
+  correcto. En las lecturas se detectan con la tabla de ingredientes de Digestario y sus alérgenos, más los nombres de los 14
+  alérgenos y «frutos secos», que cubren las frases «contiene…» y «puede contener…». No hay otra lista de alérgenos.
+- **RF-010**: un alérgeno está leído si en su sitio aparece completo al menos un nombre que lo lleve. Entre varios nombres
+  posibles vale el más largo: «leche de coco» no es «leche». Solo para esto no cuentan las tildes.
+- **RF-011**: una etiqueta falla en alérgenos si se omite, se inventa o se cambia de sitio al menos uno. Un nombre que ya está en el texto
+  correcto no cuenta como inventado.
 - **RF-012**: un lector pasa el recuento con al menos 19 etiquetas correctas en alérgenos y al menos el 95 % de los
   ingredientes bien.
 - **RF-013**: el informe muestra, por lector y etiqueta, los alérgenos fallados, los ingredientes mal leídos, los signos y el
@@ -148,7 +150,7 @@ El usuario corrige en el móvil las lecturas del lector candidato, viendo el rec
 
 - **Etiqueta**: número, foto, recorte y texto correcto (ingredientes, contiene y trazas).
 - **Lectura**: etiqueta, lector con su versión y texto devuelto.
-- **Palabras de alérgenos**: etiqueta, alérgeno, sitio (ingredientes o trazas) y palabras impresas.
+- **Tabla de ingredientes**: nombre en castellano y alérgenos que contiene.
 - **Corrección**: lectura, texto corregido y segundos.
 - **Informe**: resultado por lector y por etiqueta.
 
@@ -166,7 +168,7 @@ El usuario corrige en el móvil las lecturas del lector candidato, viendo el rec
 
 - La lectura en la nube. Si hace falta, Claude y Gemini son los candidatos, y antes se consultan el coste, las condiciones y
   el permiso del usuario.
-- Separar la lista en niveles, enlazar ingredientes, leer códigos de barras y enviar nada a la API.
+- Separar la lista en niveles, enlazar ingredientes, ampliar la tabla, leer códigos de barras y enviar nada a la API.
 - Encontrar automáticamente la lista dentro de la foto.
 
 ## Supuestos

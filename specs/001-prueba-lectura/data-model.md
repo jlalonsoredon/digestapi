@@ -7,8 +7,7 @@ privada de la app.
 |---|---|---|
 | `NN.jpg` | Foto | Usuario (ya existe) |
 | `NN.txt` | Texto correcto: `INGREDIENTES`, `CONTIENE`, `TRAZAS` | Usuario (ya existe) |
-| `referencia/NN.json` | Ingredientes separados y palabras de alérgenos por sitio | Se genera; lo aprueba el usuario |
-| `referencia/alergenos.json` | Palabras generales de los 14 alérgenos, para detectar inventados | Claude; lo aprueba el usuario |
+| `referencia/ingredientes.tsv` | Nombre en castellano y alérgenos que contiene, separados por comas (ODbL, de Open Food Facts) | `scripts/export-ingredients.mjs`, desde el catálogo de Digestario |
 | `recortes/NN.png` | Recorte girado, sin pérdida | App |
 | `lecturas/LECTOR/NN.json` | Texto literal, lector, versión, ajustes y error si lo hay | App |
 | `correcciones/LECTOR/NN.json` | Texto corregido y milisegundos | App |
@@ -36,8 +35,11 @@ privada de la app.
 **Alérgenos**
 
 - La frase «puede(n) contener» separa los dos sitios: antes, ingredientes; después, trazas.
-- Se buscan palabras completas, sin contar tildes ni mayúsculas.
-- Inventado: una palabra de la lista general que corresponde a un alérgeno que la etiqueta no tiene en ese sitio.
+- Los que lleva cada etiqueta salen de `CONTIENE` y `TRAZAS` de `NN.txt`. Un nombre que no se reconoce ahí es un error.
+- En la lectura se buscan nombres completos de la tabla, sin contar tildes ni mayúsculas y sin pasar de un signo o de una «y»
+  al ingrediente siguiente. Entre varios posibles vale el más largo.
+- A la tabla se le suman los nombres de los 14 alérgenos y «frutos secos» (frutos de cáscara).
+- Inventado: un nombre leído que lleva un alérgeno que la etiqueta no tiene en ese sitio y que no está en el texto correcto.
 
 ## Estados
 

@@ -19,13 +19,11 @@ enum class Allergen(val label: String) {
 
 enum class Place(val label: String) { INGREDIENTS("ingredientes"), TRACES("trazas") }
 
-typealias AllergenWords = Map<Allergen, List<String>>
-
-/** Texto correcto de una etiqueta y palabras impresas que delatan cada alérgeno. */
+/** Texto correcto de una etiqueta y alérgenos confirmados por el usuario en cada sitio. */
 data class LabelReference(
     val id: String,
     val ingredientsText: String,
-    val words: Map<Place, AllergenWords>,
+    val allergens: Map<Place, Set<Allergen>>,
 )
 
 /** Texto literal devuelto por un lector. Es nulo si no hubo lectura. */

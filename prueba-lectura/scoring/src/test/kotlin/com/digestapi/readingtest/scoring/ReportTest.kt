@@ -6,8 +6,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ReportTest {
-    private val builder = ReportBuilder(AllergenChecker(mapOf(Allergen.MILK to listOf("leche"))))
-    private val milk = mapOf(Place.INGREDIENTS to mapOf(Allergen.MILK to listOf("leche")))
+    private val builder = ReportBuilder(AllergenChecker(IngredientTable(emptyMap())))
+    private val milk = mapOf(Place.INGREDIENTS to setOf(Allergen.MILK))
 
     private fun result(allergensCorrect: Int, ingredientsCorrect: Int, total: Int) = ReaderResult(
         "x",

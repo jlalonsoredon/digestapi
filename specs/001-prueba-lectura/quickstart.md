@@ -3,7 +3,7 @@
 ## Requisitos
 
 - Móvil realme GT 6 con la depuración USB activada por el usuario y conectado por cable.
-- `referencia/` aprobada por el usuario antes de leer.
+- `referencia/ingredientes.tsv`, creado con `scripts/export-ingredients.mjs`.
 
 ## Pasos
 

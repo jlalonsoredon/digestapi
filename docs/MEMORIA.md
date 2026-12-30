@@ -16,8 +16,8 @@ Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
 - [ ] Antes de importar el fichero de la AESAN: confirmar por escrito sus condiciones de reutilización.
 - [x] Las 20 etiquetas de la prueba de lectura, con foto y texto correcto confirmados por el usuario (2026-12-30), en
   `datos/prueba-lectura/` (solo en local). Guía y forma de contar aprobadas en `docs/prueba-lectura.md`.
-- [ ] Prueba de lectura (`specs/001-prueba-lectura/`): especificación y plan aprobados el 2026-12-30. Hecho el recuento;
-  faltan la referencia de alérgenos, los lectores y las pantallas. Después,
+- [ ] Prueba de lectura (`specs/001-prueba-lectura/`): especificación y plan aprobados el 2026-12-30. Hechos el recuento y la
+  detección de alérgenos con la tabla de ingredientes; faltan los lectores y las pantallas. Después,
   comparar los lectores y elegir uno.
 - [ ] Especificación de la API y de la app de captura.
 
@@ -56,6 +56,7 @@ Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
 | 2026-12-30 | Recuento de la prueba: un alérgeno está leído si aparece bien al menos una vez en su sitio; el 95 % de ingredientes, sobre el total, con la «y» como separador igual que la coma; el tiempo solo se mide en los lectores que pasen lo anterior, primero los que no tienen telemetría, y se para en el primero que apruebe | Concretar el listón antes de ver los resultados |
 | 2026-12-30 | PaddleOCR se ejecuta con OpenCV, no con ONNX Runtime, y la app de prueba no tiene permiso de Internet | ONNX Runtime trae la telemetría activada de serie, también en Android; así ningún lector puede enviar nada |
 | 2026-12-30 | Dos tablas en el mismo servidor, las dos con API para Digestario. INGREDIENTES: el catálogo de Digestario tal como está, ampliado con los ingredientes que falten de los productos escaneados; pública (ODbL). PRODUCTOS: los escaneados que no están completos en Open Food Facts, enlazados a la tabla de ingredientes; no pública. Sustituye a no usar el catálogo hasta tener respuesta y, solo para los ingredientes, a la consulta únicamente por código | Petición del usuario. Los 6.901 ingredientes vienen de Open Food Facts, así que la lista ampliada sigue siendo ODbL; no está claro si el enlace alcanza a los productos |
+| 2026-12-30 | Los alérgenos se detectan con la tabla de ingredientes, sin una lista aparte; las frases «contiene…» y «puede contener…» se leen con los nombres de los 14 alérgenos. En la prueba de lectura ya se usa así | Petición del usuario. Comprobado: con los 20 textos correctos salen todos los alérgenos confirmados y ninguno de más |
 
 ## Hallazgos por valorar
 

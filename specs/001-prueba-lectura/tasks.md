@@ -36,7 +36,11 @@ Va antes que la historia 1 porque la referencia tiene que estar aprobada antes d
 - [x] T012 [H2] Comprobación de alérgenos en `scoring/src/main/kotlin/.../AllergenChecker.kt`
 - [x] T013 [P] [H2] Pruebas del criterio 11, de «sin lectura» y de CE-002 en `scoring/src/test/kotlin/.../ReportTest.kt`
 - [x] T014 [H2] Informe en `scoring/src/main/kotlin/.../Report.kt`
-- [ ] T015 [H2] Generar `datos/prueba-lectura/referencia/` a partir de los textos correctos, y que el usuario la apruebe
+- [x] T015 [H2] Exportar la tabla de ingredientes a `datos/prueba-lectura/referencia/` en `scripts/export-ingredients.mjs`
+- [x] T028 [H2] Pruebas de la detección con la tabla (RF-009 a RF-011) en `scoring/src/test/kotlin/.../IngredientTableTest.kt`
+  y de la lectura de `NN.txt` en `scoring/src/test/kotlin/.../LabelFileTest.kt`; adaptar los datos de partida de T011
+- [x] T029 [H2] Detección con la tabla en `scoring/src/main/kotlin/.../IngredientTable.kt` y lectura de `NN.txt` en
+  `scoring/src/main/kotlin/.../LabelFile.kt`; comprobar que los 20 textos correctos dan sus alérgenos confirmados
 
 ## Fase 4: Historia 1 - Leer las 20 etiquetas (P1)
 

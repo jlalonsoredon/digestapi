@@ -47,7 +47,7 @@ Los modelos se descargan con un script que comprueba su huella. No se suben al r
 1. **Viabilidad**: comprobar que OpenCV ejecuta los dos modelos y que ML Kit funciona sin permiso de Internet. Si algo falla,
    parar y consultar antes de seguir.
 2. **Recuento**: pruebas a partir de los 11 criterios de la historia 2, y después el código.
-3. **Referencia**: generar los ingredientes separados y las palabras de alérgenos, y que el usuario los apruebe.
+3. **Referencia**: exportar la tabla de ingredientes de Digestario y comprobarla con los 20 textos correctos.
 4. **Lectores**: los tres adaptadores, comprobados con imágenes de texto inventado.
 5. **Recortes, lectura e informe** en el móvil.
 6. **Corrección con cronómetro**, solo si algún lector pasa el recuento.
