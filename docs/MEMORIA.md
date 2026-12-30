@@ -3,7 +3,7 @@
 Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
 **Nunca anotar claves ni datos personales.** Reglas: ver `CLAUDE.md`. No repetirlas aquí.
 
-## Estado actual (2026-12-28)
+## Estado actual (2026-12-30)
 
 - [x] Base: `CLAUDE.md`, Spec Kit 1.4.7, skills de proceso y repositorio público en GitHub
   (`origin`, `master`).
@@ -14,8 +14,9 @@ Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
 - [ ] Consulta a Open Food Facts sobre el catálogo: aplazada por el usuario el 2026-12-28. Mientras tanto, no usar el
   catálogo ni sus identificadores.
 - [ ] Antes de importar el fichero de la AESAN: confirmar por escrito sus condiciones de reutilización.
-- [ ] Prueba de lectura con 20 etiquetas reales: guía y forma de contar aprobadas en `docs/prueba-lectura.md`; hechas
-  11 de 20; las demás fotos y textos los prepara el usuario.
+- [x] Las 20 etiquetas de la prueba de lectura, con foto y texto correcto confirmados por el usuario (2026-12-30), en
+  `datos/prueba-lectura/` (solo en local). Guía y forma de contar aprobadas en `docs/prueba-lectura.md`.
+- [ ] Comparar los tres tipos de lector con esas etiquetas y elegir uno.
 - [ ] Especificación de la API y de la app de captura.
 
 ## Decisiones

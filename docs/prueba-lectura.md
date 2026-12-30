@@ -10,25 +10,25 @@ Los productos son ejemplos: vale cualquiera que tenga la misma dificultad. Mejor
 | N.º | Dificultad | Ejemplo | Hecha |
 |---|---|---|---|
 | 01 | Fácil: caja plana, letra normal | Galletas | [x] |
-| 02 | Fácil: caja plana, lista larga | Cereales de desayuno | [ ] |
-| 03 | Fácil: pocos ingredientes y ningún alérgeno | Tomate triturado en brik | [ ] |
-| 04 | Letra muy pequeña | Chicles o caramelos | [ ] |
-| 05 | Letra muy pequeña y lista larga | Barrita de cereales | [ ] |
-| 06 | Letra muy pequeña en un sobre | Sopa o salsa en polvo | [ ] |
+| 02 | Fácil: caja plana, lista larga | Cereales de desayuno | [x] |
+| 03 | Fácil: pocos ingredientes y ningún alérgeno | Tomate triturado en brik | [x] |
+| 04 | Letra muy pequeña | Chicles o caramelos | [x] |
+| 05 | Letra muy pequeña y lista larga | Barrita de cereales | [x] |
+| 06 | Letra muy pequeña en un sobre | Sopa o salsa en polvo | [x] |
 | 07 | Lata curva | Atún o mejillones en conserva | [x] |
 | 08 | Bote de cristal curvo | Salsa pesto | [x] |
-| 09 | Botella curva | Salsa de soja | [ ] |
+| 09 | Botella curva | Salsa de soja | [x] |
 | 10 | Tarrina pequeña y curva | Yogur de sabores | [x] |
 | 11 | Plástico con brillos | Embutido en lonchas | [x] |
-| 12 | Bolsa metalizada con brillos | Patatas fritas de sabores | [ ] |
+| 12 | Bolsa metalizada con brillos | Patatas fritas de sabores | [x] |
 | 13 | Bolsa arrugada | Pan de molde | [x] |
-| 14 | Envase de congelado, con escarcha o humedad | Croquetas o pizza | [ ] |
+| 14 | Envase de congelado, con escarcha o humedad | Croquetas o pizza | [x] |
 | 15 | Varios idiomas seguidos | Chocolate importado | [x] |
 | 16 | Varios idiomas y letra pequeña | Producto de una tienda internacional | [x] |
 | 17 | Poco contraste: texto claro o fondo de color | Refresco o bebida vegetal | [x] |
 | 18 | Subingredientes con muchos paréntesis | Helado o tarta | [x] |
 | 19 | Muchos números E | Golosinas o salsa preparada | [x] |
-| 20 | Etiqueta pegada, impresa en la tienda | Comida preparada o repostería | [ ] |
+| 20 | Etiqueta pegada, impresa en la tienda | Comida preparada o repostería | [x] |
 
 Entre todas debe haber:
 
