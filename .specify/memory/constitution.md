@@ -74,7 +74,10 @@ código lo cumple y no al revés.
 ### VII. Privacidad y protección de la consulta
 
 - NO se registra quién consulta qué. La IP solo se usa para limitar las peticiones.
-- La consulta exige clave y es por código de barras, de uno en uno: sin listado, búsqueda ni descarga completa.
+- La consulta de PRODUCTOS exige clave y es por código de barras, de uno en uno: sin listado, búsqueda ni descarga
+  completa.
+- La tabla de INGREDIENTES es pública: puede listarse y DEBE poder descargarse entera, con licencia ODbL y citando a Open
+  Food Facts.
 - La API NUNCA entrega las fotos a Digestario.
 
 **Justificación:** los productos que alguien consulta pueden revelar datos de salud, y la clave sola protege poco.
@@ -96,13 +99,15 @@ código lo cumple y no al revés.
 - Base de datos propia, sin aportar los datos a Open Food Facts.
 - Copia semanal automática y descarga manual, en formato abierto y con la restauración probada.
 - Código e identificadores en inglés; interfaz, especificaciones y documentación en castellano.
-- Código con licencia MIT. Los datos no tienen licencia asignada.
+- Código con licencia MIT. La tabla de INGREDIENTES, con licencia ODbL. Los demás datos no tienen licencia
+  asignada.
 
 ## Pendiente de comprobar
 
-- Qué obliga la licencia ODbL del catálogo de Digestario, antes de usarlo aquí y de especificar.
+- Si enlazar PRODUCTOS con INGREDIENTES obliga a publicar PRODUCTOS por la licencia ODbL. Se DEBE preguntar a Open Food
+  Facts antes de abrir la API a Digestario; no impide especificar ni desarrollar. Si obliga, se quita el enlace.
 - Las condiciones de reutilización del fichero de la AESAN, antes de importarlo.
-- La licencia de los datos, que depende de las dos anteriores.
+- La licencia de los datos de PRODUCTOS, que depende de las dos anteriores.
 
 ## Flujo de trabajo y control de calidad
 
@@ -119,4 +124,10 @@ código lo cumple y no al revés.
 - **Versionado semántico:** MAYOR para eliminar o redefinir principios; MENOR para añadirlos o ampliarlos; PARCHE para
   aclaraciones.
 
-**Versión**: 1.0.0 | **Ratificada**: 2026-12-28 | **Última enmienda**: 2026-12-28
+### Enmiendas
+
+- **2.0.0 (2026-12-30), aprobada por el responsable del proyecto.** El principio VII limita a PRODUCTOS la consulta solo
+  por código, y la tabla de INGREDIENTES pasa a ser pública. La consulta a Open Food Facts deja de bloquear la
+  especificación y pasa a ser requisito para abrir la API a Digestario. Impacto: especificación de la API, aún sin escribir.
+
+**Versión**: 2.0.0 | **Ratificada**: 2026-12-28 | **Última enmienda**: 2026-12-30

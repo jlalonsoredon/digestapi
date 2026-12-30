@@ -8,15 +8,17 @@ Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
 - [x] Base: `CLAUDE.md`, Spec Kit 1.4.7, skills de proceso y repositorio público en GitHub
   (`origin`, `master`).
 - [x] Entrevista general (19 preguntas).
-- [x] Constitución 1.0.0 ratificada por el usuario el 2026-12-28.
+- [x] Constitución 1.0.0 ratificada por el usuario el 2026-12-28; enmienda 2.0.0 aprobada el 2026-12-30.
 - [x] Revisión de la licencia ODbL del catálogo: ver `docs/licencia-odbl.md`. No queda claro que guardar solo los
   identificadores evite abrir la base.
-- [ ] Consulta a Open Food Facts sobre el catálogo: aplazada por el usuario el 2026-12-28. Mientras tanto, no usar el
-  catálogo ni sus identificadores.
+- [ ] Consulta a Open Food Facts sobre el catálogo: aplazada por el usuario el 2026-12-28. El 2026-12-30 decidió usar
+  el catálogo (ver decisiones). Hay que preguntar antes de abrir la API a Digestario.
 - [ ] Antes de importar el fichero de la AESAN: confirmar por escrito sus condiciones de reutilización.
 - [x] Las 20 etiquetas de la prueba de lectura, con foto y texto correcto confirmados por el usuario (2026-12-30), en
   `datos/prueba-lectura/` (solo en local). Guía y forma de contar aprobadas en `docs/prueba-lectura.md`.
-- [ ] Comparar los tres tipos de lector con esas etiquetas y elegir uno.
+- [ ] Prueba de lectura (`specs/001-prueba-lectura/`): especificación y plan aprobados el 2026-12-30. Hecho el recuento;
+  faltan la referencia de alérgenos, los lectores y las pantallas. Después,
+  comparar los lectores y elegir uno.
 - [ ] Especificación de la API y de la app de captura.
 
 ## Decisiones
@@ -48,6 +50,12 @@ Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
 | 2026-12-28 | Prueba de lectura con 20 etiquetas variadas. Un lector aprueba si no omite ni inventa alérgenos en al menos 19, acierta al menos el 95 % de los ingredientes y corregir lleva menos de 2 minutos de media. Si aprueban varios: antes el lector sin telemetría, luego ML Kit y luego la IA en la nube. Si ninguno aprueba, se replantea la captura | Fijar el listón antes de ver los resultados |
 | 2026-12-28 | Nombre: Digestapi, para el proyecto, la API y la app. Código con licencia MIT. Datos y fotos, fuera del repositorio y sin licencia hasta comprobar las condiciones de la AESAN y las obligaciones de la ODbL | Si la ODbL obligara a abrir los datos, se consulta al usuario antes de usar el catálogo |
 | 2026-12-28 | Preguntar a Open Food Facts antes de usar los identificadores del catálogo. Si no responden o hay que abrir la base, Digestapi entregaría la lista solo con texto y Digestario la enlazaría | No está claro que enlazar por identificador evite la obligación de la ODbL |
+| 2026-12-30 | Prueba de lectura con una especificación corta propia, en `specs/001-prueba-lectura/`; su código, en una carpeta aparte, no se reutiliza en la app final | La constitución no permite programar sin especificación aprobada |
+| 2026-12-30 | Todos los lectores reciben el mismo recorte de cada foto, marcado una vez por el usuario | Medir solo la lectura, no la búsqueda de la lista entre idiomas y tablas |
+| 2026-12-30 | Prueba por fases: primero PaddleOCR, Tesseract y ML Kit en el móvil; solo si ninguno aprueba, la nube, con Claude y Gemini como candidatos. Matiza la comparación de tres tipos del 2026-12-28 | Si aprueba uno del móvil, no hace falta pagar ni enviar fotos |
+| 2026-12-30 | Recuento de la prueba: un alérgeno está leído si aparece bien al menos una vez en su sitio; el 95 % de ingredientes, sobre el total, con la «y» como separador igual que la coma; el tiempo solo se mide en los lectores que pasen lo anterior, primero los que no tienen telemetría, y se para en el primero que apruebe | Concretar el listón antes de ver los resultados |
+| 2026-12-30 | PaddleOCR se ejecuta con OpenCV, no con ONNX Runtime, y la app de prueba no tiene permiso de Internet | ONNX Runtime trae la telemetría activada de serie, también en Android; así ningún lector puede enviar nada |
+| 2026-12-30 | Dos tablas en el mismo servidor, las dos con API para Digestario. INGREDIENTES: el catálogo de Digestario tal como está, ampliado con los ingredientes que falten de los productos escaneados; pública (ODbL). PRODUCTOS: los escaneados que no están completos en Open Food Facts, enlazados a la tabla de ingredientes; no pública. Sustituye a no usar el catálogo hasta tener respuesta y, solo para los ingredientes, a la consulta únicamente por código | Petición del usuario. Los 6.901 ingredientes vienen de Open Food Facts, así que la lista ampliada sigue siendo ODbL; no está claro si el enlace alcanza a los productos |
 
 ## Hallazgos por valorar
 
