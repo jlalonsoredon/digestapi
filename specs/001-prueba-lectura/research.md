@@ -44,6 +44,15 @@ No hay una biblioteca oficial en Kotlin: hay que programar los pasos entre los d
 del lector. Por eso se siguen los parámetros publicados con cada modelo (`inference.yml`) y se compara la salida con la de
 PaddleOCR oficial en el ordenador, con imágenes de texto inventado, **no** con las 20 etiquetas.
 
+- **Probado el 2026-12-30** en el emulador, con seis imágenes (plana, pequeña, inclinada, oscura, dos columnas y borrosa): el
+  texto es idéntico al de la referencia, también los errores de la borrosa, y las cajas difieren como mucho en un píxel.
+- **Límite de la referencia**: usa el código oficial de PaddleOCR 3.8.0 para los pasos entre modelos, pero ejecuta los
+  modelos con OpenCV, como la app. El Control de aplicaciones de Windows bloquea el motor de Paddle en este ordenador y no se
+  ha desactivado. La crea `prueba-lectura/scripts/make-paddle-reference.py`.
+- **Ajustes**: los de serie de PaddleOCR 3.8.0 para los dos modelos. Sin los modelos opcionales que giran o enderezan la página
+  y las líneas: no están en el plan, y el giro lo hace el usuario al recortar.
+- **Tesseract** usa la segmentación automática, la normal del programa.
+
 ## I6. Herramientas disponibles
 
 Ya están en el ordenador: Android Studio, SDK 37, `adb`, Java 17 y Gradle 9.6.0. Versiones estables para el proyecto: Android

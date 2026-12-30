@@ -46,11 +46,11 @@ Va antes que la historia 1 porque la referencia tiene que estar aprobada antes d
 
 **Prueba independiente**: 20 recortes y 60 textos en el móvil.
 
-- [ ] T016 [P] [H1] Pruebas de los pasos intermedios de PaddleOCR frente a la salida de la versión oficial en
+- [x] T016 [P] [H1] Pruebas de los pasos intermedios de PaddleOCR frente a la salida de la versión oficial en
   `app/src/androidTest/.../PaddleReaderTest.kt`
-- [ ] T017 [H1] Interfaz común y adaptador de PaddleOCR en `app/src/main/kotlin/.../readers/PaddleReader.kt`
-- [ ] T018 [P] [H1] Prueba y adaptador de Tesseract en `app/src/main/kotlin/.../readers/TesseractReader.kt`
-- [ ] T019 [P] [H1] Prueba y adaptador de ML Kit en `app/src/main/kotlin/.../readers/MlKitReader.kt`
+- [x] T017 [H1] Interfaz común y adaptador de PaddleOCR en `app/src/main/kotlin/.../readers/PaddleReader.kt`
+- [x] T018 [P] [H1] Prueba y adaptador de Tesseract en `app/src/main/kotlin/.../readers/TesseractReader.kt`
+- [x] T019 [P] [H1] Prueba y adaptador de ML Kit en `app/src/main/kotlin/.../readers/MlKitReader.kt`
 - [ ] T020 [H1] Pruebas y guardado de recortes y lecturas, con «sin lectura» y la huella de los ajustes, en
   `app/src/main/kotlin/.../storage/LabelStore.kt`
 - [ ] T021 [H1] Pantalla de recorte y giro en `app/src/main/kotlin/.../ui/CropScreen.kt`
