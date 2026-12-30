@@ -11,6 +11,7 @@ privada de la app.
 | `recortes/NN.png` | Recorte girado, sin pérdida | App |
 | `lecturas/LECTOR/NN.json` | Texto literal, lector, versión, ajustes y error si lo hay | App |
 | `correcciones/LECTOR/NN.json` | Texto corregido y milisegundos | App |
+| `lectores.txt`, `huella.txt` | Lectores usados y huella de textos, tabla y recortes al empezar a leer | App |
 | `informe.md`, `informe.json` | Resultado | Recuento |
 
 `LECTOR` es `paddleocr`, `tesseract` o `mlkit`.

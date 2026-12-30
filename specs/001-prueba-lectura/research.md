@@ -56,4 +56,5 @@ PaddleOCR oficial en el ordenador, con imágenes de texto inventado, **no** con 
 ## I6. Herramientas disponibles
 
 Ya están en el ordenador: Android Studio, SDK 37, `adb`, Java 17 y Gradle 9.6.0. Versiones estables para el proyecto: Android
-Gradle Plugin 9.5.3 y Compose BOM 2026.12.00.
+Gradle Plugin 9.5.3 y Compose BOM 2026.09.00 (las
+posteriores exigen instalar el SDK 37.1).

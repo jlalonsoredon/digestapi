@@ -17,8 +17,8 @@ Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
 - [x] Las 20 etiquetas de la prueba de lectura, con foto y texto correcto confirmados por el usuario (2026-12-30), en
   `datos/prueba-lectura/` (solo en local). Guía y forma de contar aprobadas en `docs/prueba-lectura.md`.
 - [ ] Prueba de lectura (`specs/001-prueba-lectura/`): especificación y plan aprobados el 2026-12-30. Hechos el recuento y la
-  detección de alérgenos con la tabla de ingredientes; hechos los tres lectores (probados en
-  el emulador, falta el móvil); faltan las pantallas. Después,
+  detección de alérgenos con la tabla de ingredientes; hechos los tres lectores y las pantallas
+  de recorte, lectura e informe (probados en el emulador). Falta la lectura real en el móvil. Después,
   comparar los lectores y elegir uno.
 - [ ] Especificación de la API y de la app de captura.
 

@@ -51,10 +51,10 @@ Va antes que la historia 1 porque la referencia tiene que estar aprobada antes d
 - [x] T017 [H1] Interfaz común y adaptador de PaddleOCR en `app/src/main/kotlin/.../readers/PaddleReader.kt`
 - [x] T018 [P] [H1] Prueba y adaptador de Tesseract en `app/src/main/kotlin/.../readers/TesseractReader.kt`
 - [x] T019 [P] [H1] Prueba y adaptador de ML Kit en `app/src/main/kotlin/.../readers/MlKitReader.kt`
-- [ ] T020 [H1] Pruebas y guardado de recortes y lecturas, con «sin lectura» y la huella de los ajustes, en
+- [x] T020 [H1] Pruebas y guardado de recortes y lecturas, con «sin lectura» y la huella de los ajustes, en
   `app/src/main/kotlin/.../storage/LabelStore.kt`
-- [ ] T021 [H1] Pantalla de recorte y giro en `app/src/main/kotlin/.../ui/CropScreen.kt`
-- [ ] T022 [H1] «Leer todo» e informe en `app/src/main/kotlin/.../ui/ReportScreen.kt`
+- [x] T021 [H1] Pantalla de recorte y giro en `app/src/main/kotlin/.../ui/CropScreen.kt`
+- [x] T022 [H1] «Leer todo» e informe en `app/src/main/kotlin/.../ui/ReportScreen.kt`
 - [ ] T023 [H1] El usuario marca los 20 recortes; lectura única e informe en `datos/prueba-lectura/`
 
 ## Fase 5: Historia 3 - Tiempo de corrección (P2, solo si algún lector pasa)
