@@ -72,7 +72,7 @@ class ReviewFlowTest {
         drafts = DraftStore(database)
         val photos = PhotoStore(folder)
         products = ProductStore(database, photos)
-        services = CaptureServices(drafts, products, photos, null, FakeCameras()) { smallTable() }
+        services = CaptureServices(drafts, products, photos, null, FakeCameras(), FakeOff()) { smallTable() }
     }
 
     @AfterTest

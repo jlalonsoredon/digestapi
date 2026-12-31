@@ -13,6 +13,7 @@ import com.digestapi.capture.domain.CropArea
 import com.digestapi.capture.domain.Draft
 import com.digestapi.capture.domain.DraftPhoto
 import com.digestapi.capture.domain.ListItem
+import com.digestapi.capture.domain.OffStatus
 import com.digestapi.capture.domain.Reason
 import com.digestapi.capture.domain.Step
 import java.io.File
@@ -168,5 +169,40 @@ class ApprovalStoreTest {
         products().rename("Eva")
         assertEquals("Eva", products().reviewer.first())
         assertEquals("Ana", products().versions(approved.barcode).single().reviewer)
+    }
+
+    @Test
+    fun corregirNoTocaLaVersionNiSusFotos() = runBlocking {
+        val first = products().approve(draft().also { drafts.save(it) })
+        val before = first.photos.associate { it.file to photos.file(it.file).readBytes().toList() }
+        val fix = products().correct(first, at)
+        assertEquals(fix, drafts.find(barcode))
+        assertEquals(Reason.ERROR_FIXED, fix.reason)
+        assertEquals(2, fix.photos.size)
+        assertEquals(listOf(first), products().versions(barcode))
+        val ready = fix.named("Bien escrito", "").confirm(Step.TEXT).confirm(Step.LIST).confirm(Step.CONTAINS).confirm(Step.TRACES)
+        drafts.save(ready)
+        val second = products().approve(ready)
+        assertEquals(listOf(1 to "Galletas", 2 to "Bien escrito"), products().versions(barcode).map { it.number to it.name })
+        assertEquals(first.photos.map { it.sha256 }, second.photos.map { it.sha256 })
+        assertEquals(before, first.photos.associate { it.file to photos.file(it.file).readBytes().toList() })
+        assertEquals((first.photos + second.photos).map { it.file }.toSet(), folder.list().orEmpty().toSet())
+    }
+
+    @Test
+    fun corregirNoPisaUnBorradorQueYaExiste() = runBlocking {
+        val first = products().approve(draft().also { drafts.save(it) })
+        val fix = products().correct(first, at)
+        val files = folder.list().orEmpty().toSet()
+        assertFailsWith<IllegalStateException> { products().correct(first, at) }
+        assertEquals(fix, drafts.find(barcode))
+        assertEquals(files, folder.list().orEmpty().toSet())
+    }
+
+    @Test
+    fun comprobarEnOpenFoodFactsMientrasSeApruebaNoLoImpide() = runBlocking {
+        val seen = draft()
+        drafts.save(seen.checkedInOff(OffStatus.ABSENT))
+        assertEquals(1, products().approve(seen).number)
     }
 }

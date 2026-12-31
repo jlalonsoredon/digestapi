@@ -82,6 +82,8 @@ data class Draft internal constructor(
 
     fun named(name: String, brand: String) = copy(name = name, brand = brand)
 
+    fun checkedInOff(status: OffStatus) = copy(offStatus = status)
+
     fun addPhoto(photo: DraftPhoto): Draft {
         check(canAddPhoto) { "Ya hay $MAX_PHOTOS fotos" }
         check(photos.none { it.file == photo.file }) { "Foto repetida" }

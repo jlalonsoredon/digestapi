@@ -66,6 +66,7 @@ internal fun ColumnScope.TextStep(draft: Draft, model: ReviewModel, onPhotos: ()
         } else if (draft.photos.none { it.reading == ReadState.READ } && text.isBlank()) {
             Notice(R.drawable.ic_warning, stringResource(R.string.text_missing), stringResource(R.string.text_missing_detail))
         }
+        OffNotice(draft.offStatus)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Field(name, R.string.text_name, Modifier.weight(1f)) {
                 name = it

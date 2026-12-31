@@ -10,9 +10,15 @@ import com.digestapi.capture.domain.BarcodeResult
 import com.digestapi.capture.domain.CropArea
 import com.digestapi.capture.domain.Draft
 import com.digestapi.capture.domain.DraftPhoto
+import com.digestapi.capture.domain.NewVersion
+import com.digestapi.capture.domain.OffStatus
 import com.digestapi.capture.domain.ReadState
 import com.digestapi.capture.domain.Sharpness
 import com.digestapi.capture.domain.Step
+import com.digestapi.capture.domain.Version
+import com.digestapi.capture.network.OffResult
+import com.digestapi.capture.network.PendingChecks
+import com.digestapi.capture.network.status
 import com.digestapi.capture.reading.textOf
 import com.digestapi.capture.ui.review.ReviewModel
 import java.io.File
@@ -20,6 +26,7 @@ import java.io.IOException
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -35,8 +42,22 @@ sealed interface Screen {
     data class Scan(val problem: BarcodeResult? = null) : Screen
     data class TypeCode(val problem: BarcodeResult? = null) : Screen
 
+    /** Se pregunta a Open Food Facts por un código recién leído. */
+    data class Checking(val barcode: Barcode) : Screen
+
+    /** Open Food Facts ya tiene los ingredientes. Los textos solo se enseñan aquí. */
+    data class InOff(val barcode: Barcode, val found: OffResult.Present) : Screen
+
+    /** Ya está aprobado en este móvil. Las versiones van de la primera a la última. */
+    data class Known(val versions: List<Version>, val opening: Boolean = false) : Screen
+
     /** [target] tiene valor mientras se hace la foto. */
-    data class TakePhoto(val barcode: Barcode, val fromDraft: Boolean, val target: File? = null) : Screen
+    data class TakePhoto(
+        val barcode: Barcode,
+        val fromDraft: Boolean,
+        val target: File? = null,
+        val start: NewDraft = NewDraft(),
+    ) : Screen
 
     /** [existing] indica que se ajusta una foto ya guardada. */
     data class Crop(
@@ -48,6 +69,7 @@ sealed interface Screen {
         val lastPhoto: Boolean,
         val sharpness: Sharpness? = null,
         val saving: Boolean = false,
+        val start: NewDraft = NewDraft(),
     ) : Screen
 
     data class Photos(val barcode: Barcode) : Screen
@@ -55,6 +77,9 @@ sealed interface Screen {
     /** [step] es el paso que se ha elegido ver. Si es nulo, el primero sin hacer. */
     data class Review(val barcode: Barcode, val step: Step? = null) : Screen
 }
+
+/** Con qué empieza el borrador al guardar su primera foto. Con [changed], es una versión nueva de ese producto. */
+data class NewDraft(val off: OffStatus = OffStatus.UNCHECKED, val changed: Version? = null)
 
 class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
     private val drafts = services.drafts
@@ -71,14 +96,17 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
     /** Nulo hasta que se leen. */
     val pending: StateFlow<List<Draft>?> = drafts.drafts.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    private val approvedAlready = MutableStateFlow(false)
-
-    /** Se ha escaneado un producto aprobado: hasta que se puedan hacer versiones nuevas, solo se dice. */
-    val alreadyApproved = approvedAlready.asStateFlow()
-
     val approvedCount: StateFlow<Int> = services.products.approvedCount.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
 
     private var measuring: Job? = null
+    private var asking: Job? = null
+    private var checking: Job? = null
+    private val checks = PendingChecks(
+        pending = { drafts.drafts.first().filter { it.offStatus == OffStatus.UNCHECKED }.map { it.barcode } },
+        lookup = services.off,
+        save = { barcode, status -> storing { drafts.update(barcode) { it.checkedInOff(status) } } },
+        pause = { delay(it) },
+    )
 
     /** Antes de la primera foto hay que limpiar las que dejó una captura cortada; si no, se borraría la nueva. */
     private val cleaning = viewModelScope.launch(Dispatchers.IO) {
@@ -92,7 +120,6 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
 
     fun openReview(barcode: Barcode) = current.update { Screen.Review(barcode) }
     fun openStep(barcode: Barcode, step: Step) = current.update { Screen.Review(barcode, step) }
-    fun dismissApproved() = approvedAlready.update { false }
     fun openScan() = current.update { Screen.Scan() }
     fun openTyping() = current.update { Screen.TypeCode() }
     fun openPhotos(barcode: Barcode) = current.update { Screen.Photos(barcode) }
@@ -112,12 +139,61 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
             return
         }
         viewModelScope.launch {
+            val versions = services.products.versions(result.barcode)
             val next = when {
                 drafts.find(result.barcode) != null -> Screen.Review(result.barcode)
-                services.products.isApproved(result.barcode) -> Screen.Home
-                else -> Screen.TakePhoto(result.barcode, fromDraft = false)
+                versions.isNotEmpty() -> Screen.Known(versions)
+                else -> Screen.Checking(result.barcode)
             }
-            if (current.compareAndSet(from, next) && next == Screen.Home) approvedAlready.value = true
+            if (current.compareAndSet(from, next) && next is Screen.Checking) ask(next)
+        }
+    }
+
+    private fun ask(shown: Screen.Checking) {
+        asking?.cancel()
+        asking = viewModelScope.launch {
+            val result = services.off.lookup(shown.barcode)
+            val next = if (result is OffResult.Present) Screen.InOff(shown.barcode, result) else newPhoto(shown.barcode, result.status)
+            current.compareAndSet(shown, next)
+        }
+    }
+
+    private fun newPhoto(barcode: Barcode, off: OffStatus) = Screen.TakePhoto(barcode, fromDraft = false, start = NewDraft(off))
+
+    fun skipChecking() {
+        asking?.cancel()
+        current.update { if (it is Screen.Checking) newPhoto(it.barcode, OffStatus.UNCHECKED) else it }
+    }
+
+    fun captureAnyway() = current.update { if (it is Screen.InOff) newPhoto(it.barcode, OffStatus.PRESENT) else it }
+
+    fun labelChanged() = current.update {
+        if (it is Screen.Known && !it.opening) {
+            val last = it.versions.last()
+            Screen.TakePhoto(last.barcode, fromDraft = false, start = NewDraft(changed = last))
+        } else {
+            it
+        }
+    }
+
+    fun fixError() {
+        val from = current.value as? Screen.Known ?: return
+        if (from.opening) return
+        val waiting = from.copy(opening = true)
+        current.value = waiting
+        viewModelScope.launch {
+            cleaning.join()
+            val draft = storing { services.products.correct(from.versions.last(), Instant.now()) }
+            current.compareAndSet(waiting, if (draft == null) from else Screen.Review(draft.barcode))
+        }
+    }
+
+    /** Al abrir la app y al guardar un borrador. Si ya está en ello, esa vuelta recoge también lo nuevo. */
+    fun checkPending() {
+        if (checking?.isActive == true) return
+        checking = viewModelScope.launch {
+            cleaning.join()
+            checks.run()
         }
     }
 
@@ -141,6 +217,7 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
             val count = drafts.find(from.barcode)?.photos?.size ?: 0
             val crop = Screen.Crop(
                 from.barcode, from.fromDraft, file.name, START_AREA, existing = false, lastPhoto = count == Draft.MAX_PHOTOS - 1,
+                start = from.start,
             )
             if (current.compareAndSet(from, crop)) measure() else photos.delete(file.name)
         }
@@ -167,7 +244,7 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
         val from = current.value as? Screen.Crop ?: return
         if (from.saving || from.existing) return
         photos.delete(from.file)
-        current.value = Screen.TakePhoto(from.barcode, from.fromDraft)
+        current.value = Screen.TakePhoto(from.barcode, from.fromDraft, start = from.start)
     }
 
     fun saveCrop(another: Boolean) {
@@ -181,7 +258,7 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
                 when {
                     from.existing -> drafts.update(from.barcode) { it.recrop(from.file, from.area, blurry) }
                     drafts.find(from.barcode) != null -> drafts.update(from.barcode) { it.addPhoto(photo) }
-                    else -> Draft.start(from.barcode, photo, Instant.now()).also { drafts.save(it) }
+                    else -> newDraft(from, photo).also { drafts.save(it) }
                 }
             }
             if (draft == null) {
@@ -194,7 +271,14 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
                 else -> Screen.Home
             }
             readPending(draft)
+            checkPending()
         }
+    }
+
+    private fun newDraft(from: Screen.Crop, photo: DraftPhoto): Draft {
+        val changed = from.start.changed
+        val draft = if (changed == null) Draft.start(from.barcode, photo, Instant.now()) else NewVersion.labelChanged(changed, photo, Instant.now())
+        return draft.checkedInOff(from.start.off)
     }
 
     fun removePhoto(barcode: Barcode, file: String) {
@@ -210,6 +294,8 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
             if (from.saving) return
             photos.delete(from.file)
         }
+        if (from is Screen.Known && from.opening) return
+        if (from is Screen.Checking) asking?.cancel()
         current.value = when (from) {
             is Screen.TypeCode -> Screen.Scan()
             is Screen.Photos -> Screen.Review(from.barcode)

@@ -59,7 +59,7 @@ internal fun DraftRows.toDraft(): Draft {
     )
 }
 
-private fun Draft.toRows(): DraftRows {
+internal fun Draft.toRows(): DraftRows {
     val code = barcode.value
     val row = DraftRow(
         code, createdAt.toEpochMilli(), reason, baseVersion, name, brand, text, textEdited, itemsEdited,

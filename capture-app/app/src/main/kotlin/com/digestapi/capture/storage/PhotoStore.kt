@@ -50,18 +50,49 @@ class PhotoStore(private val folder: File, private val open: (File) -> OutputStr
         return Bitmap.createBitmap(region, 0, 0, region.width, region.height, Matrix().apply { postRotate(degrees.toFloat()) }, true)
     }
 
-    fun saveCrop(name: String, area: CropArea): StoredPhoto {
-        val image = crop(name, area)
+    fun copy(name: String): String {
         val target = newFile()
+        write(target) { out -> file(name).inputStream().use { it.copyTo(out) } }
+        return target.name
+    }
+
+    fun saveCrop(name: String, area: CropArea): StoredPhoto {
+        val target = newFile()
+        if (area == CropArea.FULL && hasOnlyImage(file(name))) {
+            // Ya es un recorte de la app: guardarlo otra vez como JPEG le quitaría calidad.
+            write(target) { out -> file(name).inputStream().use { it.copyTo(out) } }
+        } else {
+            val image = crop(name, area)
+            write(target) { if (!image.compress(Bitmap.CompressFormat.JPEG, QUALITY, it)) throw IOException("No se puede guardar la foto") }
+        }
+        val digest = MessageDigest.getInstance("SHA-256").digest(target.readBytes())
+        return StoredPhoto(target.name, digest.joinToString("") { "%02x".format(it) })
+    }
+
+    /** El fichero aparece entero o no aparece. */
+    private fun write(target: File, content: (OutputStream) -> Unit) {
         val partial = File(folder, target.name.replace(".jpg", ".tmp"))
         try {
-            open(partial).use { if (!image.compress(Bitmap.CompressFormat.JPEG, QUALITY, it)) throw IOException("No se puede guardar la foto") }
-            val digest = MessageDigest.getInstance("SHA-256").digest(partial.readBytes())
+            open(partial).use(content)
             if (!partial.renameTo(target)) throw IOException("No se puede guardar la foto")
-            return StoredPhoto(target.name, digest.joinToString("") { "%02x".format(it) })
         } finally {
             partial.delete()
         }
+    }
+
+    /** Si es un JPEG sin nada más que la imagen: ni datos de la cámara ni bloques añadidos detrás. Ante la duda, no. */
+    private fun hasOnlyImage(photo: File): Boolean {
+        val bytes = photo.readBytes()
+        fun at(index: Int) = bytes.getOrElse(index) { 0 }.toInt() and 0xFF
+        if (at(0) != 0xFF || at(1) != 0xD8 || at(bytes.size - 2) != 0xFF || at(bytes.size - 1) != 0xD9) return false
+        var index = 2
+        while (at(index) == 0xFF && at(index + 1) != START_OF_SCAN) {
+            val marker = at(index + 1)
+            val extra = marker in APP_SEGMENTS && marker != JFIF && marker != COLOR_PROFILE
+            if (extra || marker == COMMENT) return false
+            index += 2 + (at(index + 2) shl 8) + at(index + 3)
+        }
+        return at(index) == 0xFF && at(index + 1) == START_OF_SCAN
     }
 
     /** Limpia lo que dejó una captura cortada a la mitad. */
@@ -87,6 +118,11 @@ class PhotoStore(private val folder: File, private val open: (File) -> OutputStr
 
     private companion object {
         const val QUALITY = 95
+        const val START_OF_SCAN = 0xDA
+        const val COMMENT = 0xFE
+        const val JFIF = 0xE0
+        const val COLOR_PROFILE = 0xE2
+        val APP_SEGMENTS = 0xE0..0xEF
         val NAME = Regex("[0-9a-f-]{36}\\.jpg")
     }
 }

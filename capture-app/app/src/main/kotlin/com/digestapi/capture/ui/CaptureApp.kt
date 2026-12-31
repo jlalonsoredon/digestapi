@@ -9,6 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.digestapi.capture.CaptureServices
 import com.digestapi.capture.R
@@ -19,6 +21,9 @@ import com.digestapi.capture.ui.capture.TakePhotoScreen
 import com.digestapi.capture.ui.capture.TypeCodeScreen
 import com.digestapi.capture.ui.components.Question
 import com.digestapi.capture.ui.home.HomeScreen
+import com.digestapi.capture.ui.repeated.CheckingScreen
+import com.digestapi.capture.ui.repeated.InOffScreen
+import com.digestapi.capture.ui.repeated.KnownProductScreen
 import com.digestapi.capture.ui.review.ReviewScreen
 import com.digestapi.capture.ui.theme.LocalPalette
 
@@ -27,14 +32,19 @@ fun CaptureApp(model: CaptureViewModel, services: CaptureServices) {
     val screen by model.screen.collectAsStateWithLifecycle()
     val drafts by model.pending.collectAsStateWithLifecycle()
     val approved by model.approvedCount.collectAsStateWithLifecycle()
-    val alreadyApproved by model.alreadyApproved.collectAsStateWithLifecycle()
     val saveFailed by model.saveFailed.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { model.checkPending() }
     BackHandler(enabled = screen != Screen.Home, onBack = model::back)
     Box(Modifier.fillMaxSize().background(LocalPalette.current.background).safeDrawingPadding()) {
         when (val shown = screen) {
             Screen.Home -> HomeScreen(drafts, approved, services.photos, model::openScan, model::openReview)
             is Screen.Scan -> ScanScreen(shown.problem, services.cameras, model::scanned, model::openTyping, model::back)
             is Screen.TypeCode -> TypeCodeScreen(shown.problem, model::typed, model::back)
+            is Screen.Checking -> CheckingScreen(shown.barcode, model::skipChecking, model::back)
+            is Screen.InOff -> InOffScreen(shown.barcode, shown.found, model::openScan, model::captureAnyway, model::back)
+            is Screen.Known -> KnownProductScreen(
+                shown.versions, !shown.opening, model::labelChanged, model::fixError, model::openScan, model::back,
+            )
             is Screen.TakePhoto -> TakePhotoScreen(shown.target, services.cameras, model::shoot, model::taken, model::back)
             is Screen.Crop -> CropScreen(
                 shown, services.photos, model::moveCrop, model::measure, model::repeatPhoto, model::saveCrop, model::back,
@@ -61,16 +71,6 @@ fun CaptureApp(model: CaptureViewModel, services: CaptureServices) {
                 )
             }
         }
-    }
-    if (alreadyApproved) {
-        Question(
-            stringResource(R.string.already_approved),
-            stringResource(R.string.already_approved_detail),
-            stringResource(R.string.close),
-            onYes = model::dismissApproved,
-            onNo = null,
-            onDismiss = model::dismissApproved,
-        )
     }
     if (saveFailed) {
         Question(

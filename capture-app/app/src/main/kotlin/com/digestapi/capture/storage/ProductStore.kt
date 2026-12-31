@@ -4,6 +4,7 @@ import com.digestapi.capture.domain.Approval
 import com.digestapi.capture.domain.Barcode
 import com.digestapi.capture.domain.Draft
 import com.digestapi.capture.domain.ListItem
+import com.digestapi.capture.domain.NewVersion
 import com.digestapi.capture.domain.Version
 import com.digestapi.capture.domain.VersionPhoto
 import java.time.Instant
@@ -32,6 +33,20 @@ class ProductStore(database: CaptureDatabase, private val photos: PhotoStore) {
 
     suspend fun photoFiles(): Set<String> = dao.photoFiles().toSet()
 
+    /** Abre un borrador para corregir [version], con copias de sus recortes. */
+    suspend fun correct(version: Version, at: Instant): Draft = withContext(Dispatchers.IO + NonCancellable) {
+        val copies = mutableListOf<String>()
+        try {
+            version.photos.forEach { copies += photos.copy(it.file) }
+            NewVersion.errorFixed(version, copies, at).also { draft ->
+                check(dao.addDraft(draft.toRows())) { "Ya hay un borrador de este producto" }
+            }
+        } catch (@Suppress("TooGenericExceptionCaught") failure: Throwable) {
+            copies.forEach { photos.delete(it) }
+            throw failure
+        }
+    }
+
     /**
      * Aprueba [draft] si sigue siendo lo guardado. Primero se guardan los recortes, luego cambia la base de una vez y al final se
      * borran las fotos enteras: un corte en cualquier punto solo deja ficheros sin usar, que se limpian al abrir la app.
@@ -44,7 +59,7 @@ class ProductStore(database: CaptureDatabase, private val photos: PhotoStore) {
             try {
                 draft.photos.forEach { photo -> crops += photos.saveCrop(photo.file, photo.crop).let { VersionPhoto(it.file, it.sha256) } }
                 dao.approve(draft.barcode.value) { saved, last ->
-                    check(saved?.toDraft() == draft) { "El borrador ha cambiado" }
+                    check(saved?.toDraft()?.checkedInOff(draft.offStatus) == draft) { "El borrador ha cambiado" }
                     Approval.approve(draft, crops, last, reviewer, at, tableVersion).also { approved = it }.toRows()
                 }
             } catch (@Suppress("TooGenericExceptionCaught") failure: Throwable) {

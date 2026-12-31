@@ -77,7 +77,7 @@ class CaptureFlowTest {
 
     private fun start() {
         val photos = PhotoStore(folder)
-        val services = CaptureServices(drafts, ProductStore(database, photos), photos, reader, cameras) { smallTable() }
+        val services = CaptureServices(drafts, ProductStore(database, photos), photos, reader, cameras, FakeOff()) { smallTable() }
         val model = CaptureViewModel(services).also { running = it }
         compose.setContent { WithoutKeyboard { CaptureTheme { CaptureApp(model, services) } } }
     }

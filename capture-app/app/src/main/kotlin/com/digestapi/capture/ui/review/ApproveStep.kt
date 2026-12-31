@@ -33,6 +33,7 @@ import com.digestapi.capture.domain.Approval
 import com.digestapi.capture.domain.Draft
 import com.digestapi.capture.domain.IngredientTable
 import com.digestapi.capture.domain.Missing
+import com.digestapi.capture.domain.OffStatus
 import com.digestapi.capture.domain.Reason
 import com.digestapi.capture.domain.Step
 import com.digestapi.capture.ui.components.IconAction
@@ -61,6 +62,10 @@ internal fun ColumnScope.ApproveStep(draft: Draft, table: IngredientTable?, mode
     ) {
         if (missing.isNotEmpty()) {
             Notice(R.drawable.ic_warning, stringResource(R.string.approve_missing), joined(missing.map { stringResource(it.title) }) + ".")
+        }
+        OffNotice(draft.offStatus)
+        if (draft.offStatus == OffStatus.UNCHECKED) {
+            Notice(R.drawable.ic_help, stringResource(R.string.off_unchecked_title), stringResource(R.string.off_unchecked_detail))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {

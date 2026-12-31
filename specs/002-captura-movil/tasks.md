@@ -78,14 +78,14 @@ son las de `data-model.md`. Cada prueba se ejecuta y se ve fallar antes de escri
 
 **Prueba independiente**: avisos con respuestas simuladas, con y sin conexión.
 
-- [ ] T034 [P] [H3] Pruebas del contrato `open-food-facts.md`, con cabeceras, redirecciones y espera, en
+- [x] T034 [P] [H3] Pruebas del contrato `open-food-facts.md`, con cabeceras, redirecciones y espera, en
   `AT/network/OffClientTest.kt`
-- [ ] T035 [H3] Consulta en `A/network/OffClient.kt`, según `data-model.md`, `Draft.offStatus`
-- [ ] T036 [P] [H3] Pruebas de comprobar después, de uno en uno y sin pasar del límite, en `AT/network/PendingChecksTest.kt`
-- [ ] T037 [H3] Comprobación posterior en `A/network/PendingChecks.kt`
-- [ ] T038 [P] [H3] Pruebas de versión nueva con cada motivo en `DT/NewVersionTest.kt`
-- [ ] T039 [H3] Versión nueva en `D/NewVersion.kt`, según `data-model.md`, `Draft.reason` y `Draft.baseVersion`
-- [ ] T040 [H3] Pruebas y pantallas de los dos avisos (criterios 1 a 8) en `AI/ui/RepeatedProductTest.kt` y `A/ui/repeated/`
+- [x] T035 [H3] Consulta en `A/network/OffClient.kt`, según `data-model.md`, `Draft.offStatus`
+- [x] T036 [P] [H3] Pruebas de comprobar después, de uno en uno y sin pasar del límite, en `AT/network/PendingChecksTest.kt`
+- [x] T037 [H3] Comprobación posterior en `A/network/PendingChecks.kt`
+- [x] T038 [P] [H3] Pruebas de versión nueva con cada motivo en `DT/NewVersionTest.kt`
+- [x] T039 [H3] Versión nueva en `D/NewVersion.kt`, según `data-model.md`, `Draft.reason` y `Draft.baseVersion`
+- [x] T040 [H3] Pruebas y pantallas de los dos avisos (criterios 1 a 8) en `AI/ui/RepeatedProductTest.kt` y `A/ui/repeated/`
 
 ## Fase 6: Historia 5 - Copiar y recuperar (P2)
 

@@ -46,8 +46,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.digestapi.capture.R
 import com.digestapi.capture.domain.Draft
+import com.digestapi.capture.domain.OffStatus
 import com.digestapi.capture.domain.Step
 import com.digestapi.capture.storage.PhotoStore
+import com.digestapi.capture.ui.components.Notice
 import com.digestapi.capture.ui.components.TopBar
 import com.digestapi.capture.ui.theme.LocalPalette
 
@@ -86,6 +88,14 @@ internal fun ColumnScope.StepBody(actions: @Composable ColumnScope.() -> Unit, c
         content = content,
     )
     Column(Modifier.fillMaxWidth().padding(16.dp, 8.dp, 16.dp, 16.dp), Arrangement.spacedBy(8.dp), content = actions)
+}
+
+/** Solo avisa: se puede seguir, y nada se borra solo. */
+@Composable
+internal fun OffNotice(status: OffStatus) {
+    if (status == OffStatus.PRESENT) {
+        Notice(R.drawable.ic_warning, stringResource(R.string.off_present_title), stringResource(R.string.off_present_detail))
+    }
 }
 
 @Composable

@@ -85,3 +85,12 @@ CameraX 1.7.0, Room 3.0.3, ML Kit (códigos de barras) 17.3.0, KSP 2.3.16 y Kotl
 - **Motivo**: el teclado de Google cambió «extracto» por «extractor» en el emulador, aunque el campo pedía no corregir ni sugerir.
   El texto tiene que ser literal. Comprobado el 2026-12-31: con esta marca ya no cambia nada. Falta mirarlo con el teclado del
   móvil.
+
+## I11. Corregir un error sin tocar la versión anterior
+
+- **Decisión**: el borrador usa copias de los recortes, byte a byte si el fichero solo contiene la imagen. No conserva «no indica
+  ninguno», que se vuelve a elegir, y hay que confirmar otra vez los cinco pasos.
+- **Motivo**: guardar otra vez el JPEG le quitaría calidad, y borrar el borrador no debe dejar sin foto lo aprobado. «No indica
+  ninguno» solo lo marca el usuario.
+- Comprobado el 2026-12-31 en el emulador, con consultas reales: Open Food Facts también responde 200, con los ingredientes
+  vacíos, para un código inventado (8412345678905). El contrato ya lo trata como «no los tiene».

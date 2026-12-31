@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.digestapi.capture.R
 import com.digestapi.capture.domain.Barcode
 import com.digestapi.capture.domain.Draft
+import com.digestapi.capture.domain.OffStatus
 import com.digestapi.capture.storage.PhotoStore
 import com.digestapi.capture.ui.components.Badge
 import com.digestapi.capture.ui.components.Hint
@@ -122,6 +123,7 @@ private fun NameAndDate(draft: Draft, modifier: Modifier) {
             Text(dateOf(draft.createdAt), color = LocalPalette.current.secondary, style = MaterialTheme.typography.bodyMedium)
         }
         if (draft.photos.any { it.blurry }) Badge(R.drawable.ic_warning, stringResource(R.string.blurry), warning = true)
+        if (draft.offStatus == OffStatus.PRESENT) Badge(R.drawable.ic_warning, stringResource(R.string.off_present_badge), warning = true)
     }
 }
 

@@ -108,6 +108,17 @@ interface ProductDao {
     @Query("DELETE FROM draft WHERE barcode = :barcode")
     suspend fun deleteDraft(barcode: String)
 
+    @Insert
+    suspend fun insertDraft(draft: DraftRow, photos: List<DraftPhotoRow>, items: List<DraftItemRow>, allergens: List<DraftAllergenRow>)
+
+    /** Falso, sin cambiar nada, si ya hay un borrador de ese código. */
+    @Transaction
+    suspend fun addDraft(rows: DraftRows): Boolean {
+        if (draft(rows.draft.barcode) != null) return false
+        insertDraft(rows.draft, rows.photos, rows.items, rows.allergens)
+        return true
+    }
+
     /** Crea la versión y quita el borrador, o no hace nada. */
     @Transaction
     suspend fun approve(barcode: String, version: (draft: DraftRows?, lastNumber: Int?) -> VersionRows) {

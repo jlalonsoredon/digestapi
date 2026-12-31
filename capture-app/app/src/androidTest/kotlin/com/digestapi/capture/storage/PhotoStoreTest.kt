@@ -116,4 +116,27 @@ class PhotoStoreTest {
     fun noSaleDeSuCarpeta() {
         assertFailsWith<IllegalArgumentException> { store.file("../otra.jpg") }
     }
+
+    @Test
+    fun unRecorteYaLimpioSeCopiaSinPerderCalidad() {
+        val clean = store.saveCrop(photo(), CropArea(0f, 0f, 0.5f, 1f))
+        val again = store.saveCrop(clean.file, CropArea.FULL)
+        assertTrue(clean.file != again.file)
+        assertEquals(clean.sha256, again.sha256)
+    }
+
+    @Test
+    fun unaFotoEnteraConDatosNoSeCopiaTalCual() {
+        val saved = store.saveCrop(photo(), CropArea.FULL)
+        assertEquals(null, ExifInterface(store.file(saved.file)).getAttribute(ExifInterface.TAG_MODEL))
+        assertEquals(null, ExifInterface(store.file(saved.file)).latLong)
+    }
+
+    @Test
+    fun lasCopiasSonFicherosAparte() {
+        val original = photo()
+        val copy = store.copy(original)
+        store.delete(copy)
+        assertTrue(store.file(original).exists())
+    }
 }

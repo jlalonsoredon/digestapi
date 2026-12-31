@@ -88,8 +88,35 @@
     <string name="off_absent">Open Food Facts no tiene sus ingredientes</string>
     <string name="off_present">Open Food Facts ya tiene sus ingredientes</string>
 
-    <string name="already_approved">Este producto ya está aprobado en este móvil.</string>
-    <string name="already_approved_detail">Todavía no se puede hacer otra versión. Lo aprobado sigue igual.</string>
+
+    <string name="off_checking">Mirando en Open Food Facts…</string>
+    <string name="off_checking_detail">Tarda como mucho 5 segundos. Solo se envía el código de barras.</string>
+    <string name="off_skip">Seguir sin esperar</string>
+    <string name="off_found_title">No hace falta que lo captures</string>
+    <string name="off_found_detail">Open Food Facts ya tiene los ingredientes, y Digestario los tomará de allí.</string>
+    <string name="off_source">Fuente: Open Food Facts</string>
+    <string name="off_anyway_detail">Si lo capturas igualmente, quedará en Digestapi, pero Digestario seguirá usando Open Food Facts.</string>
+    <string name="off_anyway">Capturarlo igualmente</string>
+    <string name="scan_another">Escanear otro</string>
+    <string name="off_present_badge">Ya en Open Food Facts</string>
+    <string name="off_present_title">Open Food Facts ya tiene sus ingredientes.</string>
+    <string name="off_present_detail">Digestario usará los de allí. Puedes seguir igualmente.</string>
+    <string name="off_unchecked_title">Sin comprobar en Open Food Facts.</string>
+    <string name="off_unchecked_detail">Puede que allí ya estén los ingredientes. Puedes aprobarlo igualmente.</string>
+
+    <string name="known_here">Este producto ya está aprobado en este móvil.</string>
+    <string name="known_last">Versión %d, la que vale</string>
+    <string name="known_version">Versión %d</string>
+    <string name="known_date">%1$s · %2$s</string>
+    <string name="known_first">primera captura</string>
+    <string name="known_label_changed">cambió la etiqueta</string>
+    <string name="known_error_fixed">corrigió un error</string>
+    <string name="known_why">¿Por qué capturarlo otra vez?</string>
+    <string name="known_changed">Ha cambiado la etiqueta</string>
+    <string name="known_changed_detail">El envase nuevo lleva otra receta</string>
+    <string name="known_fix">Corrijo un error</string>
+    <string name="known_fix_detail">El dato que guardé estaba mal</string>
+    <string name="known_next">Se creará la versión %d. Las anteriores se conservan.</string>
 
     <string name="step_text">Texto</string>
     <string name="step_list">Lista</string>

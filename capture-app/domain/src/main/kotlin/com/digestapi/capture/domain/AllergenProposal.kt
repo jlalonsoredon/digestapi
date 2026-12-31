@@ -41,13 +41,13 @@ data class AllergenProposal(val contains: PlaceProposal, val traces: PlacePropos
     }
 }
 
-/** Confirma la lista y, la primera vez, marca lo detectado. */
+/** Confirma la lista y, la primera vez, marca lo detectado. Lo que viene de la versión que se corrige se conserva. */
 fun Draft.confirmList(table: IngredientTable): Draft {
     if (Step.LIST in confirmed) return this
     val proposal = AllergenProposal.of(text, table)
     fun answer(place: PlaceProposal) =
         place.found.map { it.allergen }.toSet().takeIf { it.isNotEmpty() }?.let { AllergenAnswer.Listed(it) }
-    return answerContains(answer(proposal.contains)).answerTraces(answer(proposal.traces)).confirm(Step.LIST)
+    return answerContains(contains ?: answer(proposal.contains)).answerTraces(traces ?: answer(proposal.traces)).confirm(Step.LIST)
 }
 
 fun Draft.toggleContains(allergen: Allergen) = answerContains(contains.toggling(allergen))

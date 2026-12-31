@@ -14,9 +14,13 @@ import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.lifecycle.viewModelScope
 import com.digestapi.capture.camera.CameraPermission
 import com.digestapi.capture.camera.Cameras
+import com.digestapi.capture.domain.Barcode
 import com.digestapi.capture.domain.IngredientTable
 import com.digestapi.capture.domain.Sharpness
+import com.digestapi.capture.network.OffLookup
+import com.digestapi.capture.network.OffResult
 import java.io.File
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.job
@@ -93,3 +97,15 @@ internal fun CaptureViewModel.stop() = runBlocking { viewModelScope.coroutineCon
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun WithoutKeyboard(content: @Composable () -> Unit) = InterceptPlatformTextInput({ _, _ -> awaitCancellation() }, content)
+
+/** Open Food Facts inventado. Mientras [hold] tenga valor, no contesta. */
+internal class FakeOff(var result: OffResult = OffResult.Unknown) : OffLookup {
+    val asked = mutableListOf<String>()
+    var hold: CompletableDeferred<Unit>? = null
+
+    override suspend fun lookup(barcode: Barcode): OffResult {
+        asked += barcode.value
+        hold?.await()
+        return result
+    }
+}

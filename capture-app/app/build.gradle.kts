@@ -22,7 +22,10 @@ android {
     }
     // Las pruebas de migración crean las bases antiguas con su esquema guardado.
     sourceSets.getByName("androidTest").assets.directories.add("$projectDir/schemas")
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -53,6 +56,7 @@ dependencies {
     implementation("androidx.room3:room3-runtime:3.0.3")
     implementation("androidx.sqlite:sqlite-bundled:2.7.1")
     implementation("androidx.exifinterface:exifinterface:1.4.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     ksp("androidx.room3:room3-compiler:3.0.3")
     testImplementation(kotlin("test-junit"))
     androidTestImplementation(kotlin("test-junit"))
