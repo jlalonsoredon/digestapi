@@ -3,12 +3,13 @@
 Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
 **Nunca anotar claves ni datos personales.** Reglas: ver `CLAUDE.md`. No repetirlas aquí.
 
-## Estado actual (2026-12-30)
+## Estado actual (2026-12-31)
 
 - [x] Base: `CLAUDE.md`, Spec Kit 1.4.7, skills de proceso y repositorio público en GitHub
   (`origin`, `master`).
 - [x] Entrevista general (19 preguntas).
-- [x] Constitución 1.0.0 ratificada por el usuario el 2026-12-28; enmienda 2.0.0 aprobada el 2026-12-30.
+- [x] Constitución 1.0.0 ratificada por el usuario el 2026-12-28; enmiendas 2.0.0 (2026-12-30) y 2.0.1
+  (2026-12-31) aprobadas.
 - [x] Revisión de la licencia ODbL del catálogo: ver `docs/licencia-odbl.md`. No queda claro que guardar solo los
   identificadores evite abrir la base.
 - [ ] Consulta a Open Food Facts sobre el catálogo: aplazada por el usuario el 2026-12-28. El 2026-12-30 decidió usar
@@ -18,9 +19,11 @@ Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
   `datos/prueba-lectura/` (solo en local). Guía y forma de contar aprobadas en `docs/prueba-lectura.md`.
 - [ ] Prueba de lectura (`specs/001-prueba-lectura/`): especificación y plan aprobados el 2026-12-30. Hechos el recuento y la
   detección de alérgenos con la tabla de ingredientes; hechos los tres lectores y las pantallas
-  de recorte, lectura e informe (probados en el emulador). Falta la lectura real en el móvil. Después,
+  de recorte, lectura e informe (probados en el emulador). Falta la lectura real en el móvil, en pausa: el usuario no puede conectarlo por ahora. Después,
   comparar los lectores y elegir uno.
-- [ ] Especificación de la API y de la app de captura.
+- [ ] App de captura: diseño y entrevista terminados el 2026-12-31. Especificación
+  `specs/002-captura-movil/` aprobada el mismo día; plan aprobado también. En `capture-app/`, hechas la viabilidad y la base común (tareas T001 a T011); sigue la historia 1, capturar.
+- [ ] Especificación de la API.
 
 ## Decisiones
 
@@ -58,6 +61,22 @@ Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
 | 2026-12-30 | PaddleOCR se ejecuta con OpenCV, no con ONNX Runtime, y la app de prueba no tiene permiso de Internet | ONNX Runtime trae la telemetría activada de serie, también en Android; así ningún lector puede enviar nada |
 | 2026-12-30 | Dos tablas en el mismo servidor, las dos con API para Digestario. INGREDIENTES: el catálogo de Digestario tal como está, ampliado con los ingredientes que falten de los productos escaneados; pública (ODbL). PRODUCTOS: los escaneados que no están completos en Open Food Facts, enlazados a la tabla de ingredientes; no pública. Sustituye a no usar el catálogo hasta tener respuesta y, solo para los ingredientes, a la consulta únicamente por código | Petición del usuario. Los 6.901 ingredientes vienen de Open Food Facts, así que la lista ampliada sigue siendo ODbL; no está claro si el enlace alcanza a los productos |
 | 2026-12-30 | Los alérgenos se detectan con la tabla de ingredientes, sin una lista aparte; las frases «contiene…» y «puede contener…» se leen con los nombres de los 14 alérgenos. En la prueba de lectura ya se usa así | Petición del usuario. Comprobado: con los 20 textos correctos salen todos los alérgenos confirmados y ninguno de más |
+| 2026-12-31 | La prueba de lectura usa las 20 fotos que ya hay (unos 1659×2212 píxeles), las mismas para los tres lectores | El usuario ya no conserva la mayoría de las originales; el resultado puede salir algo peor que con la app final |
+| 2026-12-31 | Estilo de la app de captura: propuesta C de https://claude.ai/artifact/7sbAfXi9qbNtMRhNBKo9ea, con la paleta de Digestario menos el coral, reservado allí para las molestias. Letra, formas y estructura propias. Los alérgenos detectados salen primero, con su motivo, y subrayados sobre la foto si el lector da la posición de las palabras | Elección del usuario entre tres propuestas. Son apps independientes y tienen que diferenciarse, aunque compartan rasgos |
+| 2026-12-31 | App de captura, primera especificación: solo lo que ocurre en el móvil, hasta «pendiente de enviar». El envío y las copias en la nube, con la API. El lector es una pieza intercambiable | Probar la captura sin depender del servidor |
+| 2026-12-31 | Hasta que exista el envío, copia manual de lo aprobado y sus fotos en un archivo, que la app también puede recuperar; aviso si hay aprobados sin copiar desde hace más de una semana | Lo aprobado solo está en el móvil |
+| 2026-12-31 | Sin conexión se captura igualmente, y Open Food Facts se comprueba después; la app avisa, no impide aprobar y no borra nada sola | Capturar de más no hace daño |
+| 2026-12-31 | Escanear un código con borrador abre ese borrador; si está aprobado, siempre se crea una versión nueva, también antes del envío. «Corrijo un error» parte de los datos y la foto que ya hay | No perder lo aprobado |
+| 2026-12-31 | De una a cuatro fotos por producto, cada una con su recorte; los textos se unen en orden y lo repetido lo corrige el usuario | Hay envases con los datos en varias caras |
+| 2026-12-31 | La lista se puede corregir sin tocar el texto: unir, separar y cambiar de nivel, con las mismas palabras. Si cambia el texto, se rehace, con aviso previo | El texto guardado es el literal |
+| 2026-12-31 | Ingrediente sin reconocer: queda marcado y apuntado como nuevo, o el usuario lo guarda como sinónimo de otro de la tabla. El paso «Contiene» avisa de los que queden sin reconocer | Petición del usuario. El catálogo de Digestario ya admite varios nombres por ingrediente (`catalog_name`) |
+| 2026-12-31 | Sinónimos: los elige el usuario, sin propuestas por parecido, y los confirma viendo los alérgenos que heredan; se pueden deshacer. Valen para todos los productos que lleven ese ingrediente; un borrador ya revisado que cambie se revisa otra vez. En los aprobados se enlaza solo, sin versión nueva; el texto y los alérgenos confirmados no cambian y, si el ingrediente trae un alérgeno sin marcar, el producto pasa a «por revisar» | El sinónimo pertenece al ingrediente, no al producto. |
+| 2026-12-31 | API: los sinónimos guardados en el móvil se pasan a la tabla de INGREDIENTES del servidor, y al buscar un ingrediente la API mira también sus sinónimos | Petición del usuario |
+| 2026-12-31 | La app solo acepta EAN-13, EAN-8 y UPC, escaneados o escritos, con la cifra de control comprobada. Los códigos internos de tienda y los productos sin código quedan fuera | Un código interno puede ser otro producto en otra tienda |
+| 2026-12-31 | La foto entera se guarda solo mientras es borrador; al aprobar queda el recorte, con la calidad original y sin datos de lugar ni del móvil. Las fotos van dentro de la app, fuera de la galería | Poder ajustar el recorte al revisar sin guardar de más |
+| 2026-12-31 | Los borradores se borran, con confirmación. Los aprobados se retiran con un motivo y se pueden recuperar: no cuentan como aprobados ni se envían, pero conservan versiones y fotos | Conservar la prueba y evitar pérdidas por un toque equivocado |
+| 2026-12-31 | Detalles de la app: lectura automática sin conexión, o texto a mano si falla; pasos en orden; se puede aprobar aunque un alérgeno no cuadre, tras confirmarlo dos veces; solo castellano; alias de quien revisa; única consulta, Open Food Facts con el código de barras; Android 14 o posterior | Aceptados en bloque por el usuario |
+| 2026-12-31 | En la app de captura se admite ML Kit, para los códigos de barras y también como lector si gana la prueba, aunque mande métricas a Google | Elección del usuario: aquí no hay datos de salud ni privados. No cambia el orden de la prueba de lectura ni la regla de Digestario |
 
 ## Hallazgos por valorar
 
