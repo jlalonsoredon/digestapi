@@ -47,6 +47,7 @@ internal fun ColumnScope.ApproveStep(draft: Draft, table: IngredientTable?, mode
     val missing = Approval.missing(draft)
     val reviewer by model.reviewer.collectAsStateWithLifecycle()
     val approving by model.approving.collectAsStateWithLifecycle()
+    val withdrawn by model.withdrawn.collectAsStateWithLifecycle()
     var asking by remember { mutableStateOf<AliasFor?>(null) }
     StepBody(
         actions = {
@@ -62,6 +63,9 @@ internal fun ColumnScope.ApproveStep(draft: Draft, table: IngredientTable?, mode
     ) {
         if (missing.isNotEmpty()) {
             Notice(R.drawable.ic_warning, stringResource(R.string.approve_missing), joined(missing.map { stringResource(it.title) }) + ".")
+        }
+        if (draft.barcode in withdrawn) {
+            Notice(R.drawable.ic_warning, stringResource(R.string.withdrawn), stringResource(R.string.withdrawn_approve))
         }
         OffNotice(draft.offStatus)
         if (draft.offStatus == OffStatus.UNCHECKED) {

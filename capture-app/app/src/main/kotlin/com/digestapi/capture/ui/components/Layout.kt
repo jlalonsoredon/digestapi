@@ -45,9 +45,9 @@ import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Barra superior con el cierre a la izquierda y el título centrado. */
+/** Barra superior con el cierre a la izquierda, el título centrado y, si hace falta, un botón a la derecha. */
 @Composable
-fun TopBar(title: String, onClose: () -> Unit) {
+fun TopBar(title: String, onClose: () -> Unit, action: (@Composable () -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         IconAction(R.drawable.ic_close, stringResource(R.string.close), onClose)
         Text(
@@ -56,7 +56,7 @@ fun TopBar(title: String, onClose: () -> Unit) {
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.size(48.dp))
+        if (action == null) Spacer(Modifier.size(48.dp)) else action()
     }
 }
 

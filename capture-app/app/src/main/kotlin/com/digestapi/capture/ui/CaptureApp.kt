@@ -73,7 +73,7 @@ fun CaptureApp(model: CaptureViewModel, services: CaptureServices) {
             is Screen.Checking -> CheckingScreen(shown.barcode, model::skipChecking, model::back)
             is Screen.InOff -> InOffScreen(shown.barcode, shown.found, model::openScan, model::captureAnyway, model::back)
             is Screen.Known -> KnownProductScreen(
-                shown.versions, !shown.opening, model::labelChanged, model::fixError, model::openScan, model::back,
+                shown.product, !shown.opening, model::labelChanged, model::fixError, model::withdraw, model::recover, model::openScan, model::back,
             )
             is Screen.TakePhoto -> TakePhotoScreen(shown.target, services.cameras, model::shoot, model::taken, model::back)
             is Screen.Crop -> CropScreen(
@@ -88,6 +88,7 @@ fun CaptureApp(model: CaptureViewModel, services: CaptureServices) {
                     onStep = { model.openStep(draft.barcode, it) },
                     onPhotos = { model.openPhotos(draft.barcode) },
                     onFind = model::findIngredient,
+                    onDelete = { model.deleteDraft(draft.barcode) },
                     onClose = model::back,
                 )
             }

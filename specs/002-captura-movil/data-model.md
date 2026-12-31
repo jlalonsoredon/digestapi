@@ -12,6 +12,9 @@ Base SQLite versión 4: la 1 solo tenía los borradores, la 2 añade productos, 
 **Estado**, calculado: retirado, si tiene fecha de retirada; por revisar, si un sinónimo trae un alérgeno sin confirmar;
 aprobado, en los demás casos.
 
+Retirar pide un motivo y no toca las versiones ni las fotos. Un producto retirado no admite versiones nuevas hasta recuperarlo. Si
+ya tenía un borrador, se conserva: al aprobarlo, con aviso previo, el producto deja de estar retirado.
+
 ## Version
 
 No se modifica después de crearla.
@@ -46,6 +49,8 @@ Uno por código como máximo.
 | `textConfirmed`, `itemsConfirmed`, `containsConfirmed`, `tracesConfirmed` | Pasos hechos, en orden. El paso actual es el primero sin hacer |
 | `containsState`, `tracesState` | Como en la versión, o vacío si no se ha elegido |
 | `offStatus` | Sin comprobar, no los tiene o los tiene |
+
+Borrarlo quita también sus fotos. Las versiones aprobadas tienen las suyas y no cambian.
 
 - **DraftPhoto**: `position`, foto entera, rectángulo del recorte, si puede salir borrosa, texto leído y resultado de la lectura.
 - **DraftItem** y **DraftAllergen**: como los de la versión.

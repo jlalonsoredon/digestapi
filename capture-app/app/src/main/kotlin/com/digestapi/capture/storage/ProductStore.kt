@@ -10,6 +10,8 @@ import com.digestapi.capture.domain.NewVersion
 import com.digestapi.capture.domain.Product
 import com.digestapi.capture.domain.Version
 import com.digestapi.capture.domain.VersionPhoto
+import com.digestapi.capture.domain.recover
+import com.digestapi.capture.domain.withdraw
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -35,6 +37,19 @@ class ProductStore(database: CaptureDatabase, private val photos: PhotoStore) {
     }
 
     suspend fun versions(barcode: Barcode): List<Version> = dao.versions(barcode.value).map { it.toVersion() }
+
+    val withdrawn: Flow<Set<Barcode>> = dao.withdrawn().map { codes -> codes.map(Barcode::restore).toSet() }
+
+    suspend fun find(barcode: Barcode): Product? = dao.find(barcode.value)?.toProduct()
+
+    /** Nulo si no está. Solo cambia su estado: conserva las versiones y las fotos. */
+    suspend fun withdraw(barcode: Barcode, reason: String, at: Instant): Product? = change(barcode) { it.withdraw(reason, at) }
+
+    /** Lo contrario de [withdraw]. */
+    suspend fun recover(barcode: Barcode): Product? = change(barcode) { it.recover() }
+
+    private suspend fun change(barcode: Barcode, change: (Product) -> Product): Product? =
+        dao.change(barcode.value) { change(it.toProduct()).toRows().product }?.toProduct()
 
     suspend fun isApproved(barcode: Barcode): Boolean = dao.lastNumber(barcode.value) != null
 

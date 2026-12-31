@@ -104,6 +104,9 @@ interface DraftDao {
     suspend fun insert(draft: DraftRow, photos: List<DraftPhotoRow>, items: List<DraftItemRow>, allergens: List<DraftAllergenRow>)
 
     @Transaction
+    suspend fun take(barcode: String): DraftRows? = find(barcode)?.also { delete(barcode) }
+
+    @Transaction
     suspend fun replace(rows: DraftRows) {
         delete(rows.draft.barcode)
         insert(rows.draft, rows.photos, rows.items, rows.allergens)

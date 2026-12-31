@@ -27,6 +27,9 @@ class DraftStore(database: CaptureDatabase) {
     suspend fun update(barcode: Barcode, change: (Draft) -> Draft): Draft? =
         dao.change(barcode.value) { change(it.toDraft()).toRows() }?.toDraft()
 
+    /** Devuelve lo que había. Sus fotos las borra quien llama, después: un corte solo deja ficheros sin usar. */
+    suspend fun delete(barcode: Barcode): Draft? = dao.take(barcode.value)?.toDraft()
+
     suspend fun photoFiles(): Set<String> = dao.photoFiles().toSet()
 }
 

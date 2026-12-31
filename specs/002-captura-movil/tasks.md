@@ -115,10 +115,10 @@ son las de `data-model.md`. Cada prueba se ejecuta y se ve fallar antes de escri
 
 **Prueba independiente**: borrar un borrador, retirar un aprobado y recuperarlo.
 
-- [ ] T050 [P] [H6] Pruebas de borrar, retirar y recuperar en `DT/WithdrawalTest.kt` y `AI/storage/WithdrawalStoreTest.kt`
-- [ ] T051 [H6] Retirada en `D/Withdrawal.kt` y `A/storage/ProductStore.kt`, según `data-model.md`, `Producto.withdrawnAt` y
+- [x] T050 [P] [H6] Pruebas de borrar, retirar y recuperar en `DT/WithdrawalTest.kt` y `AI/storage/WithdrawalStoreTest.kt`
+- [x] T051 [H6] Retirada en `D/Withdrawal.kt` y `A/storage/ProductStore.kt`, según `data-model.md`, `Producto.withdrawnAt` y
   `Producto.withdrawnReason`
-- [ ] T052 [H6] Pruebas y pantallas en `AI/ui/WithdrawalFlowTest.kt` y `A/ui/product/`
+- [x] T052 [H6] Pruebas y pantallas en `AI/ui/WithdrawalFlowTest.kt` y `A/ui/product/`
 
 ## Fase 9: Cierre
 

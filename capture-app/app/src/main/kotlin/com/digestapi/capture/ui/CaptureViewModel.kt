@@ -12,6 +12,7 @@ import com.digestapi.capture.domain.Draft
 import com.digestapi.capture.domain.DraftPhoto
 import com.digestapi.capture.domain.NewVersion
 import com.digestapi.capture.domain.OffStatus
+import com.digestapi.capture.domain.Product
 import com.digestapi.capture.domain.ReadState
 import com.digestapi.capture.domain.Sharpness
 import com.digestapi.capture.domain.Step
@@ -52,8 +53,8 @@ sealed interface Screen {
     /** Open Food Facts ya tiene los ingredientes. Los textos solo se enseñan aquí. */
     data class InOff(val barcode: Barcode, val found: OffResult.Present) : Screen
 
-    /** Ya está aprobado en este móvil. Las versiones van de la primera a la última. */
-    data class Known(val versions: List<Version>, val opening: Boolean = false) : Screen
+    /** Ya está aprobado en este móvil, o retirado. */
+    data class Known(val product: Product, val opening: Boolean = false) : Screen
 
     /** [target] tiene valor mientras se hace la foto. */
     data class TakePhoto(
@@ -174,10 +175,10 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
             return
         }
         viewModelScope.launch {
-            val versions = services.products.versions(result.barcode)
+            val product = services.products.find(result.barcode)
             val next = when {
                 drafts.find(result.barcode) != null -> Screen.Review(result.barcode)
-                versions.isNotEmpty() -> Screen.Known(versions)
+                product != null -> Screen.Known(product)
                 else -> Screen.Checking(result.barcode)
             }
             if (current.compareAndSet(from, next) && next is Screen.Checking) ask(next)
@@ -204,7 +205,7 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
 
     fun labelChanged() = current.update {
         if (it is Screen.Known && !it.opening) {
-            val last = it.versions.last()
+            val last = it.product.versions.last()
             Screen.TakePhoto(last.barcode, fromDraft = false, start = NewDraft(changed = last))
         } else {
             it
@@ -218,9 +219,31 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
         current.value = waiting
         viewModelScope.launch {
             cleaning.join()
-            val draft = storing { services.products.correct(from.versions.last(), Instant.now()) }
+            val draft = storing { services.products.correct(from.product.versions.last(), Instant.now()) }
             current.compareAndSet(waiting, if (draft == null) from else Screen.Review(draft.barcode))
         }
+    }
+
+    fun withdraw(reason: String) = changeKnown { services.products.withdraw(it, reason, Instant.now()) }
+
+    fun recover() = changeKnown { services.products.recover(it) }
+
+    private fun changeKnown(change: suspend (Barcode) -> Product?) {
+        val from = current.value as? Screen.Known ?: return
+        if (from.opening) return
+        val waiting = from.copy(opening = true)
+        current.value = waiting
+        viewModelScope.launch {
+            val changed = storing { change(from.product.barcode) }
+            current.compareAndSet(waiting, if (changed == null) from else Screen.Known(changed))
+        }
+    }
+
+    /** Se guarda en el mismo orden que los cambios de la revisión. */
+    fun deleteDraft(barcode: Barcode) = review.enqueue {
+        val deleted = drafts.delete(barcode)
+        current.update { if (it is Screen.Review && it.barcode == barcode) Screen.Home else it }
+        withContext(Dispatchers.IO) { deleted?.photos?.forEach { photos.delete(it.file) } }
     }
 
     /** Corrige el producto por revisar. Si ya hay un borrador suyo, se abre ese. */

@@ -121,5 +121,5 @@ internal fun ProductRows.toProduct(): Product {
     )
 }
 
-private fun Product.toRows() =
+internal fun Product.toRows() =
     ProductRows(ProductRow(barcode.value, withdrawal?.at?.toEpochMilli(), withdrawal?.reason), versions.map { it.toRows() })

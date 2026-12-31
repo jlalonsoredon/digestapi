@@ -10,6 +10,7 @@ import androidx.room3.PrimaryKey
 import androidx.room3.Query
 import androidx.room3.Relation
 import androidx.room3.Transaction
+import androidx.room3.Update
 import com.digestapi.capture.domain.Allergen
 import com.digestapi.capture.domain.Reason
 import kotlinx.coroutines.flow.Flow
@@ -88,6 +89,23 @@ interface ProductDao {
     @Query("SELECT * FROM product ORDER BY barcode")
     fun approved(): Flow<List<ProductRows>>
 
+    @Query("SELECT barcode FROM product WHERE withdrawnAt IS NOT NULL")
+    fun withdrawn(): Flow<List<String>>
+
+    @Transaction
+    @Query("SELECT * FROM product WHERE barcode = :barcode")
+    suspend fun find(barcode: String): ProductRows?
+
+    @Update
+    suspend fun update(product: ProductRow)
+
+    /** Cambia si está retirado. */
+    @Transaction
+    suspend fun change(barcode: String, change: (ProductRows) -> ProductRow): ProductRows? {
+        update(change(find(barcode) ?: return null))
+        return find(barcode)
+    }
+
     @Query("SELECT alias FROM reviewer WHERE id = 1")
     fun reviewer(): Flow<String?>
 
@@ -126,11 +144,12 @@ interface ProductDao {
         return true
     }
 
-    /** Crea la versión y quita el borrador, o no hace nada. */
+    /** Crea la versión y quita el borrador, o no hace nada. Si el producto estaba retirado, deja de estarlo. */
     @Transaction
     suspend fun approve(barcode: String, checks: (number: Int) -> List<AllergenCheckRow>, version: (draft: DraftRows?, lastNumber: Int?) -> VersionRows) {
         val rows = version(draft(barcode), lastNumber(barcode))
         insert(ProductRow(barcode, null, null))
+        update(ProductRow(barcode, null, null))
         insert(rows.version, rows.items, rows.allergens, rows.photos)
         insertChecks(checks(rows.version.number))
         deleteDraft(barcode)

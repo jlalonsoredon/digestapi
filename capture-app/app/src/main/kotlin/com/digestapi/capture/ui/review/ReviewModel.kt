@@ -49,6 +49,9 @@ class ReviewModel(
     /** Alias de quien revisa. Nulo si aún no se ha escrito. */
     val reviewer: StateFlow<String?> = services.products.reviewer.stateIn(scope, SharingStarted.Eagerly, null)
 
+    /** Productos retirados: aprobar un borrador suyo los recupera. */
+    val withdrawn: StateFlow<Set<Barcode>> = services.products.withdrawn.stateIn(scope, SharingStarted.Eagerly, emptySet())
+
     private val busy = MutableStateFlow(false)
     val approving = busy.asStateFlow()
 

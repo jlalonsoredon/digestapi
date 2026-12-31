@@ -265,6 +265,21 @@
     <string name="alias_approve">Guardar y aprobar</string>
     <string name="alias_save">Guardar</string>
 
+    <string name="draft_delete">Borrar borrador</string>
+    <string name="draft_delete_title">¿Borrar este borrador?</string>
+    <string name="draft_delete_detail">Se borrará con sus fotos y no se podrá recuperar.</string>
+    <string name="draft_delete_version">La versión aprobada no cambia.</string>
+    <string name="draft_delete_yes">Borrar</string>
+    <string name="withdraw">Retirar el producto</string>
+    <string name="withdraw_title">¿Por qué lo retiras?</string>
+    <string name="withdraw_detail">Dejará de estar pendiente de enviar. Se conservan sus versiones y sus fotos, y lo puedes recuperar.</string>
+    <string name="withdraw_reason">Motivo</string>
+    <string name="withdraw_yes">Retirar</string>
+    <string name="withdraw_recover">Recuperar el producto</string>
+    <string name="withdrawn">Este producto está retirado.</string>
+    <string name="withdrawn_detail">Desde el %1$s. Motivo: %2$s</string>
+    <string name="withdrawn_approve">Al aprobar, volverá a estar aprobado.</string>
+
     <string name="ingredients">Ingredientes</string>
     <string name="ingredients_new">Sin reconocer</string>
     <string name="ingredients_new_hint">Están en lo aprobado y no en la tabla. Toca uno si es otro nombre de un ingrediente que sí está.</string>

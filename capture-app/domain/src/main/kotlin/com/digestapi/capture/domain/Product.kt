@@ -1,14 +1,5 @@
 package com.digestapi.capture.domain
 
-import java.time.Instant
-
-/** Cuándo y por qué se retiró un producto. */
-data class Withdrawal(val at: Instant, val reason: String) {
-    init {
-        require(reason.isNotBlank()) { "Falta el motivo de la retirada" }
-    }
-}
-
 /** Producto aprobado con todas sus versiones, de la primera a la última. */
 data class Product(val versions: List<Version>, val withdrawal: Withdrawal? = null) {
     val barcode get() = versions.first().barcode

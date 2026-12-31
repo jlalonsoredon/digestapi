@@ -32,7 +32,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -49,7 +51,9 @@ import com.digestapi.capture.domain.Draft
 import com.digestapi.capture.domain.OffStatus
 import com.digestapi.capture.domain.Step
 import com.digestapi.capture.storage.PhotoStore
+import com.digestapi.capture.ui.components.IconAction
 import com.digestapi.capture.ui.components.Notice
+import com.digestapi.capture.ui.components.Question
 import com.digestapi.capture.ui.components.TopBar
 import com.digestapi.capture.ui.theme.LocalPalette
 
@@ -63,11 +67,15 @@ fun ReviewScreen(
     onStep: (Step) -> Unit,
     onPhotos: () -> Unit,
     onFind: (name: String) -> Unit,
+    onDelete: () -> Unit,
     onClose: () -> Unit,
 ) {
     val table by model.table.collectAsStateWithLifecycle()
+    var deleting by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
-        TopBar(draft.name.ifBlank { draft.barcode.value }, onClose)
+        TopBar(draft.name.ifBlank { draft.barcode.value }, onClose) {
+            IconAction(R.drawable.ic_delete, stringResource(R.string.draft_delete), { deleting = true })
+        }
         StepTabs(draft, step, onStep)
         PhotoPanel(draft.photos, photos, Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp))
         key(step) {
@@ -79,6 +87,25 @@ fun ReviewScreen(
             }
         }
     }
+    if (deleting) {
+        DeleteQuestion(draft.baseVersion != null, { deleting = false }) {
+            deleting = false
+            onDelete()
+        }
+    }
+}
+
+@Composable
+private fun DeleteQuestion(newVersion: Boolean, onDismiss: () -> Unit, onDelete: () -> Unit) {
+    val detail = stringResource(R.string.draft_delete_detail)
+    Question(
+        stringResource(R.string.draft_delete_title),
+        if (newVersion) detail + " " + stringResource(R.string.draft_delete_version) else detail,
+        stringResource(R.string.draft_delete_yes),
+        onYes = onDelete,
+        onNo = onDismiss,
+        onDismiss = onDismiss,
+    )
 }
 
 /** Contenido que se desplaza y acción fija debajo. */
