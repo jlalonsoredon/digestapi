@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
@@ -14,6 +17,8 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.digestapi.capture.CaptureServices
 import com.digestapi.capture.R
+import com.digestapi.capture.domain.BackupReminder
+import com.digestapi.capture.ui.backup.BackupScreen
 import com.digestapi.capture.ui.capture.CropScreen
 import com.digestapi.capture.ui.capture.PhotosScreen
 import com.digestapi.capture.ui.capture.ScanScreen
@@ -26,6 +31,7 @@ import com.digestapi.capture.ui.repeated.InOffScreen
 import com.digestapi.capture.ui.repeated.KnownProductScreen
 import com.digestapi.capture.ui.review.ReviewScreen
 import com.digestapi.capture.ui.theme.LocalPalette
+import java.time.Instant
 
 @Composable
 fun CaptureApp(model: CaptureViewModel, services: CaptureServices) {
@@ -33,11 +39,19 @@ fun CaptureApp(model: CaptureViewModel, services: CaptureServices) {
     val drafts by model.pending.collectAsStateWithLifecycle()
     val approved by model.approvedCount.collectAsStateWithLifecycle()
     val saveFailed by model.saveFailed.collectAsStateWithLifecycle()
+    val approvals by model.backup.approvals.collectAsStateWithLifecycle()
+    val lastBackup by model.backup.lastBackup.collectAsStateWithLifecycle()
+    var now by remember { mutableStateOf(Instant.now()) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { now = Instant.now() }
+    val daysWaiting = BackupReminder.daysWaiting(approvals, lastBackup, now)
     LifecycleEventEffect(Lifecycle.Event.ON_START) { model.checkPending() }
     BackHandler(enabled = screen != Screen.Home, onBack = model::back)
     Box(Modifier.fillMaxSize().background(LocalPalette.current.background).safeDrawingPadding()) {
         when (val shown = screen) {
-            Screen.Home -> HomeScreen(drafts, approved, services.photos, model::openScan, model::openReview)
+            Screen.Home -> HomeScreen(
+                drafts, approved, daysWaiting, services.photos, model::openScan, model::openReview, model::openBackups,
+            )
+            Screen.Backups -> BackupScreen(model.backup, model::back)
             is Screen.Scan -> ScanScreen(shown.problem, services.cameras, model::scanned, model::openTyping, model::back)
             is Screen.TypeCode -> TypeCodeScreen(shown.problem, model::typed, model::back)
             is Screen.Checking -> CheckingScreen(shown.barcode, model::skipChecking, model::back)

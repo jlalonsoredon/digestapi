@@ -1,6 +1,6 @@
 # Modelo de datos: captura en el móvil
 
-Base SQLite versión 2: la 1 solo tenía los borradores y la 2 añade productos, versiones y el alias. Las fotos van en ficheros y la base guarda su nombre y su huella. Fechas en UTC.
+Base SQLite versión 3: la 1 solo tenía los borradores, la 2 añade productos, versiones y el alias, y la 3, la fecha de la última copia. Las fotos van en ficheros y la base guarda su nombre y su huella. Fechas en UTC.
 
 ## Producto
 
@@ -75,6 +75,7 @@ Con eso deja de salir.
 ## BackupState
 
 Fecha de la última copia terminada. El aviso sale si hay una versión aprobada después de esa copia y hace más de 7 días.
+Al recuperar en una app sin productos aprobados, pasa a ser la fecha de esa copia, porque ya lo contiene todo.
 
 **Ingredientes nuevos:** no se guardan aparte; son los nombres de las versiones que no están en la tabla ni en los sinónimos.
 

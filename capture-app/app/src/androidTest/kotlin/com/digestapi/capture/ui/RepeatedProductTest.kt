@@ -26,6 +26,7 @@ import com.digestapi.capture.domain.Step
 import com.digestapi.capture.domain.Version
 import com.digestapi.capture.domain.confirmList
 import com.digestapi.capture.network.OffResult
+import com.digestapi.capture.storage.BackupStore
 import com.digestapi.capture.storage.CaptureDatabase
 import com.digestapi.capture.storage.DraftStore
 import com.digestapi.capture.storage.PhotoStore
@@ -74,7 +75,7 @@ class RepeatedProductTest {
     }
 
     private fun start() {
-        val services = CaptureServices(drafts, products, PhotoStore(folder), null, cameras, off) { smallTable() }
+        val services = CaptureServices(drafts, products, BackupStore(database, PhotoStore(folder)), PhotoStore(folder), null, cameras, off) { smallTable() }
         val started = CaptureViewModel(services).also { model = it }
         compose.setContent { WithoutKeyboard { CaptureTheme { CaptureApp(started, services) } } }
     }

@@ -40,6 +40,8 @@ import com.digestapi.capture.ui.components.Badge
 import com.digestapi.capture.ui.components.Hint
 import com.digestapi.capture.ui.components.LabelImage
 import com.digestapi.capture.ui.components.MainButton
+import com.digestapi.capture.ui.components.Notice
+import com.digestapi.capture.ui.components.SoftButton
 import com.digestapi.capture.ui.theme.LocalPalette
 import java.time.Instant
 import java.time.LocalDate
@@ -48,7 +50,15 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-fun HomeScreen(drafts: List<Draft>?, approved: Int, photos: PhotoStore, onScan: () -> Unit, onOpen: (Barcode) -> Unit) {
+fun HomeScreen(
+    drafts: List<Draft>?,
+    approved: Int,
+    daysWaiting: Long?,
+    photos: PhotoStore,
+    onScan: () -> Unit,
+    onOpen: (Barcode) -> Unit,
+    onBackups: () -> Unit,
+) {
     Box(Modifier.fillMaxSize()) {
         // Nulo solo mientras se leen: no se dice que no hay nada antes de saberlo.
         if (drafts != null) {
@@ -63,6 +73,17 @@ fun HomeScreen(drafts: List<Draft>?, approved: Int, photos: PhotoStore, onScan: 
                 if (approved > 0) {
                     item { Hint(R.drawable.ic_check, pluralStringResource(R.plurals.home_approved, approved, approved), Modifier.padding(4.dp)) }
                 }
+                if (daysWaiting != null) {
+                    item {
+                        Notice(
+                            R.drawable.ic_download,
+                            pluralStringResource(R.plurals.backup_reminder, daysWaiting.toInt(), daysWaiting),
+                            stringResource(R.string.backup_reminder_detail),
+                            Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onBackups),
+                        )
+                    }
+                }
+                item { SoftButton(stringResource(R.string.backups), onBackups, icon = R.drawable.ic_download) }
             }
         }
         MainButton(

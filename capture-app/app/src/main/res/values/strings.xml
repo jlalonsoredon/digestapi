@@ -89,6 +89,47 @@
     <string name="off_present">Open Food Facts ya tiene sus ingredientes</string>
 
 
+    <string name="backups">Copias</string>
+    <plurals name="backup_reminder">
+        <item quantity="one">Llevas %d día con productos sin copiar.</item>
+        <item quantity="many">Llevas %d días con productos sin copiar.</item>
+        <item quantity="other">Llevas %d días con productos sin copiar.</item>
+    </plurals>
+    <string name="backup_reminder_detail">Solo están en este móvil. Guarda una copia.</string>
+    <string name="backup_title">Copia de lo aprobado</string>
+    <string name="backup_intro">Lo aprobado solo está en este móvil. Guárdalo en un archivo para no perderlo.</string>
+    <string name="backup_private">El archivo lleva las fotos y no va cifrado.</string>
+    <string name="backup_private_detail">Guárdalo donde solo lo veas tú. Los borradores no entran.</string>
+    <string name="backup_last">Última copia: %s</string>
+    <string name="backup_none">Todavía no hay ninguna copia</string>
+    <string name="backup_restore_hint">Al recuperar una copia se añaden los productos que falten. Los que ya están no se tocan.</string>
+    <string name="backup_save">Guardar una copia</string>
+    <string name="backup_restore">Recuperar una copia</string>
+    <string name="backup_working">Trabajando… No cierres la app.</string>
+    <plurals name="backup_saved">
+        <item quantity="one">Copia guardada, con %d producto.</item>
+        <item quantity="many">Copia guardada, con %d productos.</item>
+        <item quantity="other">Copia guardada, con %d productos.</item>
+    </plurals>
+    <string name="backup_added_none">Ningún producto añadido.</string>
+    <plurals name="backup_added">
+        <item quantity="one">%d producto añadido.</item>
+        <item quantity="many">%d productos añadidos.</item>
+        <item quantity="other">%d productos añadidos.</item>
+    </plurals>
+    <plurals name="backup_kept">
+        <item quantity="one">%d ya estaba y no se ha tocado.</item>
+        <item quantity="many">%d ya estaban y no se han tocado.</item>
+        <item quantity="other">%d ya estaban y no se han tocado.</item>
+    </plurals>
+    <string name="backup_save_failed">No se ha podido guardar la copia.</string>
+    <string name="backup_save_failed_detail">Prueba en otra carpeta. Si ha quedado un archivo a medias, no vale: bórralo.</string>
+    <string name="backup_restore_failed">No se ha podido recuperar la copia.</string>
+    <string name="backup_damaged">Ese archivo está dañado o no es una copia de Digestapi.</string>
+    <string name="backup_too_new">Esa copia es de una versión posterior de la app.</string>
+    <string name="backup_too_new_detail">Actualiza la app y vuelve a intentarlo. No se ha cambiado nada.</string>
+    <string name="backup_unchanged">No se ha cambiado nada en este móvil.</string>
+
     <string name="off_checking">Mirando en Open Food Facts…</string>
     <string name="off_checking_detail">Tarda como mucho 5 segundos. Solo se envía el código de barras.</string>
     <string name="off_skip">Seguir sin esperar</string>

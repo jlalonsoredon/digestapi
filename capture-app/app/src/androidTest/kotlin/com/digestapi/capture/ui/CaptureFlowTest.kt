@@ -26,6 +26,7 @@ import com.digestapi.capture.reading.LabelReader
 import com.digestapi.capture.reading.LabelReading
 import com.digestapi.capture.reading.ReadLine
 import com.digestapi.capture.reading.ReadWord
+import com.digestapi.capture.storage.BackupStore
 import com.digestapi.capture.storage.CaptureDatabase
 import com.digestapi.capture.storage.DraftStore
 import com.digestapi.capture.storage.PhotoStore
@@ -77,7 +78,7 @@ class CaptureFlowTest {
 
     private fun start() {
         val photos = PhotoStore(folder)
-        val services = CaptureServices(drafts, ProductStore(database, photos), photos, reader, cameras, FakeOff()) { smallTable() }
+        val services = CaptureServices(drafts, ProductStore(database, photos), BackupStore(database, photos), photos, reader, cameras, FakeOff()) { smallTable() }
         val model = CaptureViewModel(services).also { running = it }
         compose.setContent { WithoutKeyboard { CaptureTheme { CaptureApp(model, services) } } }
     }

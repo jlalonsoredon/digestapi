@@ -12,6 +12,9 @@ photos/{sha256}.jpg
 
 - `manifest.json` lleva `"format": "digestapi-backup"` y `"version": 1`. Los campos son los de
   [data-model.md](../data-model.md), con fechas en ISO 8601.
+- Cada fecha es la hora UTC. `position` es el orden dentro de cada lista, y las fotos de una versión se nombran por su huella.
+- `synonyms.json` lleva dos listas, `synonyms` y `allergenChecks`. Van vacías hasta la historia 4; mientras tanto, la app
+  rechaza una copia que traiga algo en ellas y pide actualizar, para no perderlo sin decirlo.
 - Los borradores no entran.
 
 **Guardar:** se escribe entero y se vuelve a leer para comprobarlo. Solo entonces cuenta como copia terminada.
@@ -24,5 +27,7 @@ photos/{sha256}.jpg
 | Versión posterior a la que conoce la app | Se rechaza y se pide actualizar la app |
 | Nombre de fichero no previsto, o ruta fuera de `photos/` | Se rechaza entero |
 | Dato que incumple `data-model.md` | Se rechaza entero |
+| Campo desconocido, o foto que ningún producto usa | Se rechaza entero |
 | Producto que ya está en el móvil | No se toca y se cuenta |
+| Producto que solo está como borrador | Se añade, y el borrador pasa a ser su versión nueva, «ha cambiado la etiqueta» |
 | Sinónimo que ya existe con otro ingrediente | Se conserva el del móvil y se avisa |

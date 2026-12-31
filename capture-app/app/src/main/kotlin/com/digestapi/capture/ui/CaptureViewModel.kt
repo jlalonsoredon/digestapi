@@ -20,6 +20,8 @@ import com.digestapi.capture.network.OffResult
 import com.digestapi.capture.network.PendingChecks
 import com.digestapi.capture.network.status
 import com.digestapi.capture.reading.textOf
+import com.digestapi.capture.ui.backup.BackupModel
+import com.digestapi.capture.ui.backup.BackupState
 import com.digestapi.capture.ui.review.ReviewModel
 import java.io.File
 import java.io.IOException
@@ -31,6 +33,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -71,6 +74,9 @@ sealed interface Screen {
         val saving: Boolean = false,
         val start: NewDraft = NewDraft(),
     ) : Screen
+
+    /** Guardar y recuperar copias de lo aprobado. */
+    data object Backups : Screen
 
     data class Photos(val barcode: Barcode) : Screen
 
@@ -116,6 +122,13 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
 
     val review = ReviewModel(services, viewModelScope, cleaning, { storing(it) }) { barcode, screen ->
         current.update { if (it is Screen.Review && it.barcode == barcode) screen else it }
+    }
+
+    val backup = BackupModel(services, viewModelScope, cleaning) { review.table.filterNotNull().first() }
+
+    fun openBackups() {
+        backup.reset()
+        current.value = Screen.Backups
     }
 
     fun openReview(barcode: Barcode) = current.update { Screen.Review(barcode) }
@@ -295,6 +308,7 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
             photos.delete(from.file)
         }
         if (from is Screen.Known && from.opening) return
+        if (from is Screen.Backups && backup.state.value == BackupState.Working) return
         if (from is Screen.Checking) asking?.cancel()
         current.value = when (from) {
             is Screen.TypeCode -> Screen.Scan()

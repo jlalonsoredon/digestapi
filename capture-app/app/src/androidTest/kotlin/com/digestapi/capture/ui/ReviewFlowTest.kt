@@ -31,6 +31,7 @@ import com.digestapi.capture.domain.Reason
 import com.digestapi.capture.domain.Step
 import com.digestapi.capture.domain.Version
 import com.digestapi.capture.domain.confirmList
+import com.digestapi.capture.storage.BackupStore
 import com.digestapi.capture.storage.CaptureDatabase
 import com.digestapi.capture.storage.DraftStore
 import com.digestapi.capture.storage.PhotoStore
@@ -72,7 +73,7 @@ class ReviewFlowTest {
         drafts = DraftStore(database)
         val photos = PhotoStore(folder)
         products = ProductStore(database, photos)
-        services = CaptureServices(drafts, products, photos, null, FakeCameras(), FakeOff()) { smallTable() }
+        services = CaptureServices(drafts, products, BackupStore(database, photos), photos, null, FakeCameras(), FakeOff()) { smallTable() }
     }
 
     @AfterTest

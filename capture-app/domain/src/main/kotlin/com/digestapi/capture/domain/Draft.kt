@@ -82,6 +82,10 @@ data class Draft internal constructor(
 
     fun named(name: String, brand: String) = copy(name = name, brand = brand)
 
+    /** El producto ya tiene versiones, recuperadas de una copia: esta captura, con su foto propia, pasa a ser la siguiente. */
+    fun continuing(version: Int) =
+        copy(reason = if (reason == Reason.FIRST) Reason.LABEL_CHANGED else reason, baseVersion = version)
+
     fun checkedInOff(status: OffStatus) = copy(offStatus = status)
 
     fun addPhoto(photo: DraftPhoto): Draft {

@@ -9,6 +9,7 @@ import androidx.exifinterface.media.ExifInterface
 import com.digestapi.capture.domain.CropArea
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.io.OutputStream
 import java.security.MessageDigest
 import java.util.UUID
@@ -50,9 +51,12 @@ class PhotoStore(private val folder: File, private val open: (File) -> OutputStr
         return Bitmap.createBitmap(region, 0, 0, region.width, region.height, Matrix().apply { postRotate(degrees.toFloat()) }, true)
     }
 
-    fun copy(name: String): String {
+    fun copy(name: String): String = file(name).inputStream().use { receive(it) }
+
+    /** Guarda [content] tal cual y devuelve el nombre del fichero. */
+    fun receive(content: InputStream): String {
         val target = newFile()
-        write(target) { out -> file(name).inputStream().use { it.copyTo(out) } }
+        write(target) { content.copyTo(it) }
         return target.name
     }
 

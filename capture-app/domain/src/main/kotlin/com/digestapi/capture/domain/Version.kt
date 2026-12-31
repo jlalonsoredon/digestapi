@@ -31,6 +31,12 @@ data class Version private constructor(
         require(photos.size in 1..Draft.MAX_PHOTOS) { "Una versión lleva de una a ${Draft.MAX_PHOTOS} fotos" }
     }
 
+    /** La misma versión con sus fotos en otros ficheros. Las huellas no cambian. */
+    fun withPhotos(photos: List<VersionPhoto>): Version {
+        require(photos.map { it.sha256 } == this.photos.map { it.sha256 }) { "Las fotos no son las mismas" }
+        return copy(photos = photos.toList())
+    }
+
     /** Copia las listas para que nadie pueda cambiarlas desde fuera. */
     @Suppress("LongParameterList")
     constructor(

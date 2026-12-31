@@ -91,11 +91,11 @@ son las de `data-model.md`. Cada prueba se ejecuta y se ve fallar antes de escri
 
 **Prueba independiente**: copiar, app limpia, recuperar y comparar.
 
-- [ ] T041 [P] [H5] Pruebas de todos los casos del contrato `backup-format.md` en `DT/BackupTest.kt`
-- [ ] T042 [H5] Formato y validación en `D/Backup.kt`, según `data-model.md`, `VersionPhoto.sha256`
-- [ ] T043 [P] [H5] Pruebas de ida y vuelta, archivo dañado y copia cortada (CE-006) en `AI/storage/BackupStoreTest.kt`
-- [ ] T044 [H5] Guardar y recuperar en `A/storage/BackupStore.kt`
-- [ ] T045 [H5] Pruebas y pantallas de copia y aviso a los 7 días en `DT/BackupReminderTest.kt`, `D/BackupReminder.kt`,
+- [x] T041 [P] [H5] Pruebas de todos los casos del contrato `backup-format.md` en `DT/BackupTest.kt`
+- [x] T042 [H5] Formato y validación en `D/Backup.kt`, según `data-model.md`, `VersionPhoto.sha256`
+- [x] T043 [P] [H5] Pruebas de ida y vuelta, archivo dañado y copia cortada (CE-006) en `AI/storage/BackupStoreTest.kt`
+- [x] T044 [H5] Guardar y recuperar en `A/storage/BackupStore.kt`
+- [x] T045 [H5] Pruebas y pantallas de copia y aviso a los 7 días en `DT/BackupReminderTest.kt`, `D/BackupReminder.kt`,
   `AI/ui/BackupScreenTest.kt` y `A/ui/backup/`, según `data-model.md`, `BackupState`
 
 ## Fase 7: Historia 4 - Guardar sinónimos (P2)
@@ -106,6 +106,8 @@ son las de `data-model.md`. Cada prueba se ejecuta y se ve fallar antes de escri
 - [ ] T047 [H4] Sinónimos en `D/Synonyms.kt`, según `data-model.md`, `Synonym.name`, `Synonym.ingredientId` y `AllergenCheck`
 - [ ] T048 [H4] Migración si cambia el esquema, con su prueba, y almacenamiento en `A/storage/SynonymStore.kt` y
   `AI/storage/SynonymStoreTest.kt`
+- [ ] T057 [H4] Sinónimos y revisiones de alérgenos en la copia, con sus pruebas de guardar, recuperar y conservar el del móvil si
+  no coinciden, en `D/Backup.kt` y `A/storage/BackupStore.kt`. Hasta entonces la app rechaza una copia que los lleve
 - [ ] T049 [H4] Pruebas y pantallas de búsqueda, confirmación, «por revisar» e ingredientes nuevos en
   `AI/ui/SynonymFlowTest.kt` y `A/ui/synonyms/` (RF-009 y RF-010)
 

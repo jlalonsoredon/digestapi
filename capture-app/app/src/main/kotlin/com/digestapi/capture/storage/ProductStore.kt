@@ -71,7 +71,7 @@ class ProductStore(database: CaptureDatabase, private val photos: PhotoStore) {
         }
 }
 
-private fun Version.toRows(): VersionRows {
+internal fun Version.toRows(): VersionRows {
     val code = barcode.value
     return VersionRows(
         VersionRow(
@@ -84,7 +84,7 @@ private fun Version.toRows(): VersionRows {
     )
 }
 
-private fun VersionRows.toVersion(): Version {
+internal fun VersionRows.toVersion(): Version {
     fun answer(state: AnswerState, place: Place) = state.toAnswer(allergens.filter { it.place == place }.map { it.allergen }.toSet())
     return Version(
         barcode = Barcode.restore(version.barcode),

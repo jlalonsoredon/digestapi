@@ -63,4 +63,24 @@ class MigrationTest {
             database.close()
         }
     }
+
+    @Test
+    fun deLa2ALa3SeConservaLoAprobadoYNoHayCopia() = runBlocking {
+        create(
+            2,
+            "INSERT INTO product VALUES ('8412345678905', NULL, NULL)",
+            "INSERT INTO version VALUES ('8412345678905', 1, 'Pan', '', 'sal', 'FIRST', 'Ana', 1000, 't', 'UNCHECKED', 'UNCHECKED')",
+            "INSERT INTO version_item VALUES ('8412345678905', 1, 1, 0, 'sal')",
+            "INSERT INTO version_photo VALUES ('8412345678905', 1, 1, 'a.jpg', '00')",
+        )
+        val database = CaptureDatabase.open(context, name)
+        try {
+            val photos = PhotoStore(context.cacheDir)
+            assertEquals("Pan", ProductStore(database, photos).versions(Barcode.restore("8412345678905")).single().name)
+            assertEquals(null, BackupStore(database, photos).lastBackup.first())
+            assertEquals(listOf(1000L), BackupStore(database, photos).approvals.first().map { it.toEpochMilli() })
+        } finally {
+            database.close()
+        }
+    }
 }

@@ -118,13 +118,15 @@ interface DraftDao {
     entities = [
         DraftRow::class, DraftPhotoRow::class, DraftItemRow::class, DraftAllergenRow::class,
         ProductRow::class, VersionRow::class, VersionItemRow::class, VersionAllergenRow::class, VersionPhotoRow::class, ReviewerRow::class,
+        BackupStateRow::class,
     ],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class CaptureDatabase : RoomDatabase() {
     abstract fun drafts(): DraftDao
     abstract fun products(): ProductDao
+    abstract fun backups(): BackupDao
 
     companion object {
         fun open(context: Context, name: String = "capture.db"): CaptureDatabase =

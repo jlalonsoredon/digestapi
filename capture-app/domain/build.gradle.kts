@@ -5,7 +5,10 @@ kotlin {
     compilerOptions { allWarningsAsErrors = true }
 }
 
-dependencies { testImplementation(kotlin("test-junit5")) }
+dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
+    testImplementation(kotlin("test-junit5"))
+}
 
 tasks.test { useJUnitPlatform() }
 
