@@ -20,8 +20,11 @@ data class ProductRows(
     @Relation(entity = VersionRow::class, parentColumns = ["barcode"], entityColumns = ["barcode"]) val versions: List<VersionRows>,
 )
 
+/** Lo que lleva una copia. */
+data class BackupRows(val products: List<ProductRows>, val synonyms: List<SynonymRow>, val checks: List<AllergenCheckRow>)
+
 @Dao
-interface BackupDao {
+interface BackupDao : SynonymDao {
     @Query("SELECT lastBackupAt FROM backup_state WHERE id = 1")
     fun lastBackup(): Flow<Long?>
 
@@ -31,6 +34,10 @@ interface BackupDao {
     @Transaction
     @Query("SELECT * FROM product ORDER BY barcode")
     suspend fun products(): List<ProductRows>
+
+    /** Todo de una vez, para que no cambie nada a mitad. */
+    @Transaction
+    suspend fun contents() = BackupRows(products(), savedSynonyms(), savedChecks())
 
     @Query("SELECT barcode FROM product")
     suspend fun barcodes(): List<String>
@@ -58,12 +65,19 @@ interface BackupDao {
 
     /**
      * Añade los productos que no están y devuelve sus códigos. [continued] adapta el borrador que hubiera de uno de ellos.
-     * Si no había ninguno, todo lo que queda está en esa copia y su fecha pasa a ser la de la última.
+     * Si no había ninguno, todo lo que queda está en esa copia y su fecha pasa a ser la de la última. [missing] elige los sinónimos
+     * que se añaden. Las revisiones solo valen para lo añadido y si su sinónimo ha quedado como en la copia.
      */
     @Transaction
-    suspend fun restore(products: List<ProductRows>, copiedAt: Long, continued: (DraftRows, last: Int) -> DraftRows): Set<String> {
+    suspend fun restore(
+        copy: BackupRows,
+        copiedAt: Long,
+        relinker: Relinker,
+        missing: (saved: List<SynonymRow>) -> List<SynonymRow>,
+        continued: (DraftRows, last: Int) -> DraftRows,
+    ): Set<String> {
         val existing = barcodes().toSet()
-        val added = products.filter { it.product.barcode !in existing }
+        val added = copy.products.filter { it.product.barcode !in existing }
         added.forEach { rows ->
             insert(rows.product)
             rows.versions.forEach { insert(it.version, it.items, it.allergens, it.photos) }
@@ -73,6 +87,11 @@ interface BackupDao {
             }
         }
         if (existing.isEmpty() && added.isNotEmpty()) finished(BackupStateRow(1, copiedAt))
-        return added.map { it.product.barcode }.toSet()
+        val barcodes = added.map { it.product.barcode }.toSet()
+        changeSynonyms(relinker) { insertSynonyms(missing(it)) }
+        val kept = savedSynonyms().associate { it.name to it.ingredientId }
+        val same = copy.synonyms.filter { kept[it.name] == it.ingredientId }.map { it.name }.toSet()
+        insertChecks(copy.checks.filter { it.barcode in barcodes && it.synonym in same })
+        return barcodes
     }
 }

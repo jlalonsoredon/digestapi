@@ -49,7 +49,7 @@ class BackupModel(
     fun save(file: BackupFile) = work({ BackupState.SaveFailed }) { BackupState.Saved(backups.save(file, table(), Instant.now())) }
 
     fun restore(file: BackupFile) = work({ BackupState.RestoreFailed((it as? BackupException)?.problem) }) {
-        BackupState.Recovered(backups.restore(file, Instant.now()))
+        BackupState.Recovered(backups.restore(file, Instant.now(), table()))
     }
 
     private fun work(failed: (Exception) -> BackupState, action: suspend () -> BackupState) {

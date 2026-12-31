@@ -31,6 +31,7 @@ import com.digestapi.capture.storage.CaptureDatabase
 import com.digestapi.capture.storage.DraftStore
 import com.digestapi.capture.storage.PhotoStore
 import com.digestapi.capture.storage.ProductStore
+import com.digestapi.capture.storage.SynonymStore
 import com.digestapi.capture.ui.theme.CaptureTheme
 import java.io.File
 import java.time.Instant
@@ -75,7 +76,10 @@ class RepeatedProductTest {
     }
 
     private fun start() {
-        val services = CaptureServices(drafts, products, BackupStore(database, PhotoStore(folder)), PhotoStore(folder), null, cameras, off) { smallTable() }
+        val services =
+            CaptureServices(drafts, products, BackupStore(database, PhotoStore(folder)), SynonymStore(database), PhotoStore(folder), null, cameras, off) {
+                smallTable()
+            }
         val started = CaptureViewModel(services).also { model = it }
         compose.setContent { WithoutKeyboard { CaptureTheme { CaptureApp(started, services) } } }
     }

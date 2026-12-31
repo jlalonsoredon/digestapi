@@ -23,7 +23,12 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 
 /** Lo que lleva una copia. Al leerla, el fichero de cada foto se llama como su huella. */
-data class Backup(val createdAt: Instant, val products: List<Product>)
+data class Backup(
+    val createdAt: Instant,
+    val products: List<Product>,
+    val synonyms: List<Synonym> = emptyList(),
+    val checks: List<AllergenCheck> = emptyList(),
+)
 
 enum class BackupProblem { DAMAGED, TOO_NEW }
 
@@ -52,10 +57,10 @@ object BackupFormat {
         val data = mapOf(
             PRODUCTS to JsonArray(products.map(::productToJson)),
             SYNONYMS to buildJsonObject {
-                put("synonyms", JsonArray(emptyList()))
-                put("allergenChecks", JsonArray(emptyList()))
+                put("synonyms", JsonArray(backup.synonyms.map(::synonymToJson)))
+                put("allergenChecks", JsonArray(backup.checks.map(::checkToJson)))
             },
-            NEW_INGREDIENTS to newIngredients(products, table),
+            NEW_INGREDIENTS to newIngredients(products, table.withSynonyms(backup.synonyms)),
         ).mapValues { json.encodeToString(JsonElement.serializer(), it.value).toByteArray() }
         val photos = products.flatMap { it.versions }.flatMap { it.photos }.distinctBy { it.sha256 }
         val manifest = buildJsonObject {
@@ -141,12 +146,17 @@ object BackupFormat {
         require(used == hashes.keys - DATA.toSet() - MANIFEST) { "Faltan o sobran fotos" }
         val synonyms = parse(contents.getValue(SYNONYMS)).fields()
         synonyms.only("synonyms", "allergenChecks")
-        // Esta app todavía no los sabe guardar, y perderlos sin decirlo no vale.
-        if (synonyms["synonyms"].list().isNotEmpty() || synonyms["allergenChecks"].list().isNotEmpty()) {
-            throw BackupException(BackupProblem.TOO_NEW)
-        }
+        val names = synonyms["synonyms"].list().map(::synonymFromJson)
+        require(names.distinctBy { it.name }.size == names.size) { "Sinónimos repetidos" }
+        val checks = synonyms["allergenChecks"].list().map(::checkFromJson)
+        require(checks.distinctBy { listOf(it.barcode, it.version, it.allergen, it.synonym) }.size == checks.size) { "Revisiones repetidas" }
+        require(
+            checks.all { check ->
+                names.any { it.name == check.synonym } && products.any { it.barcode == check.barcode && check.version <= it.versions.size }
+            },
+        ) { "Revisión sin su versión o sin su sinónimo" }
         parse(contents.getValue(NEW_INGREDIENTS)).list()
-        return Backup(Instant.parse(manifest.text("createdAt")).also { it.toEpochMilli() }, products)
+        return Backup(date(manifest.text("createdAt")), products, names, checks)
     }
 
     private fun photoName(sha256: String) = "photos/$sha256.jpg"
@@ -176,6 +186,39 @@ object BackupFormat {
         put("withdrawnAt", JsonPrimitive(product.withdrawal?.at?.toString()))
         put("withdrawnReason", JsonPrimitive(product.withdrawal?.reason))
         put("versions", JsonArray(product.versions.map(::versionToJson)))
+    }
+
+    private fun synonymToJson(synonym: Synonym) = buildJsonObject {
+        put("name", JsonPrimitive(synonym.name))
+        put("originalName", JsonPrimitive(synonym.originalName))
+        put("ingredientId", JsonPrimitive(synonym.ingredientId))
+        put("createdAt", JsonPrimitive(synonym.createdAt.toString()))
+    }
+
+    private fun synonymFromJson(element: JsonElement): Synonym {
+        val fields = element.fields()
+        fields.only("name", "originalName", "ingredientId", "createdAt")
+        val synonym = Synonym(fields.text("originalName"), fields.text("ingredientId"), date(fields.text("createdAt")))
+        require(synonym.name == fields.text("name")) { "El nombre no es el del sinónimo" }
+        return synonym
+    }
+
+    private fun checkToJson(check: AllergenCheck) = buildJsonObject {
+        put("barcode", JsonPrimitive(check.barcode.value))
+        put("version", JsonPrimitive(check.version))
+        put("allergen", JsonPrimitive(check.allergen.name))
+        put("synonym", JsonPrimitive(check.synonym))
+        put("reviewer", JsonPrimitive(check.reviewer))
+        put("at", JsonPrimitive(check.at.toString()))
+    }
+
+    private fun checkFromJson(element: JsonElement): AllergenCheck {
+        val fields = element.fields()
+        fields.only("barcode", "version", "allergen", "synonym", "reviewer", "at")
+        return AllergenCheck(
+            Barcode.restore(fields.text("barcode")), fields.int("version"), Allergen.valueOf(fields.text("allergen")), fields.text("synonym"),
+            fields.text("reviewer"), date(fields.text("at")),
+        )
     }
 
     private fun versionToJson(version: Version) = buildJsonObject {

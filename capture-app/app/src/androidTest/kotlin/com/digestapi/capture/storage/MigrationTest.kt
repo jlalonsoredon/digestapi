@@ -83,4 +83,26 @@ class MigrationTest {
             database.close()
         }
     }
+
+    @Test
+    fun deLa3ALa4SeConservaTodoYNoHaySinonimos() = runBlocking {
+        create(
+            3,
+            "INSERT INTO product VALUES ('8412345678905', NULL, NULL)",
+            "INSERT INTO version VALUES ('8412345678905', 1, 'Pan', '', 'sal', 'FIRST', 'Ana', 1000, 't', 'UNCHECKED', 'UNCHECKED')",
+            "INSERT INTO version_item VALUES ('8412345678905', 1, 1, 0, 'sal')",
+            "INSERT INTO version_photo VALUES ('8412345678905', 1, 1, 'a.jpg', '00')",
+            "INSERT INTO backup_state VALUES (1, 2000)",
+        )
+        val database = CaptureDatabase.open(context, name)
+        try {
+            val photos = PhotoStore(context.cacheDir)
+            assertEquals("Pan", ProductStore(database, photos).versions(Barcode.restore("8412345678905")).single().name)
+            assertEquals(2000L, BackupStore(database, photos).lastBackup.first()?.toEpochMilli())
+            assertEquals(emptyList(), SynonymStore(database).synonyms.first())
+            assertEquals(emptyList(), SynonymStore(database).checks.first())
+        } finally {
+            database.close()
+        }
+    }
 }

@@ -115,7 +115,7 @@ internal fun ColumnScope.ApproveStep(draft: Draft, table: IngredientTable?, mode
     }
 }
 
-private enum class AliasFor { APPROVE, CHANGE }
+internal enum class AliasFor { APPROVE, CHANGE }
 
 @Composable
 private fun Summary(title: Int, value: String, onChange: (() -> Unit)?) {
@@ -131,7 +131,7 @@ private fun Summary(title: Int, value: String, onChange: (() -> Unit)?) {
 }
 
 @Composable
-private fun answerText(answer: AllergenAnswer?) = when (answer) {
+internal fun answerText(answer: AllergenAnswer?) = when (answer) {
     null -> stringResource(R.string.approve_unanswered)
     AllergenAnswer.NoneStated -> stringResource(R.string.answer_none)
     AllergenAnswer.Unchecked -> stringResource(R.string.answer_unchecked)
@@ -148,7 +148,7 @@ private val Missing.title
     }
 
 @Composable
-private fun AliasQuestion(current: String, purpose: AliasFor, onDismiss: () -> Unit, onAlias: (String) -> Unit) {
+internal fun AliasQuestion(current: String, purpose: AliasFor, onDismiss: () -> Unit, onAlias: (String) -> Unit) {
     var alias by remember { mutableStateOf(current) }
     AlertDialog(
         onDismiss,

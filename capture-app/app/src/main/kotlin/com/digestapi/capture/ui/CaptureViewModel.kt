@@ -23,6 +23,7 @@ import com.digestapi.capture.reading.textOf
 import com.digestapi.capture.ui.backup.BackupModel
 import com.digestapi.capture.ui.backup.BackupState
 import com.digestapi.capture.ui.review.ReviewModel
+import com.digestapi.capture.ui.synonyms.SynonymModel
 import java.io.File
 import java.io.IOException
 import java.time.Instant
@@ -78,6 +79,15 @@ sealed interface Screen {
     /** Guardar y recuperar copias de lo aprobado. */
     data object Backups : Screen
 
+    /** Ingredientes sin reconocer de lo aprobado, y sinónimos. */
+    data object Ingredients : Screen
+
+    /** Buscar de qué ingrediente es otro nombre [name]. Al cerrar se vuelve a [from]. */
+    data class FindIngredient(val name: String, val from: Screen) : Screen
+
+    /** Un sinónimo trae a este producto aprobado un alérgeno sin marcar. */
+    data class Doubt(val barcode: Barcode, val opening: Boolean = false) : Screen
+
     data class Photos(val barcode: Barcode) : Screen
 
     /** [step] es el paso que se ha elegido ver. Si es nulo, el primero sin hacer. */
@@ -123,6 +133,18 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
     val review = ReviewModel(services, viewModelScope, cleaning, { storing(it) }) { barcode, screen ->
         current.update { if (it is Screen.Review && it.barcode == barcode) screen else it }
     }
+
+    val synonyms = SynonymModel(
+        services,
+        viewModelScope,
+        review,
+        closeSearch = { name -> current.update { if (it is Screen.FindIngredient && it.name == name) it.from else it } },
+        closeDoubt = { version -> current.update { if (it is Screen.Doubt && it.barcode == version.barcode) Screen.Home else it } },
+    )
+
+    fun openIngredients() = current.update { Screen.Ingredients }
+    fun openDoubt(barcode: Barcode) = current.update { Screen.Doubt(barcode) }
+    fun findIngredient(name: String) = current.update { if (it is Screen.FindIngredient) it else Screen.FindIngredient(name, it) }
 
     val backup = BackupModel(services, viewModelScope, cleaning) { review.table.filterNotNull().first() }
 
@@ -197,6 +219,21 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
         viewModelScope.launch {
             cleaning.join()
             val draft = storing { services.products.correct(from.versions.last(), Instant.now()) }
+            current.compareAndSet(waiting, if (draft == null) from else Screen.Review(draft.barcode))
+        }
+    }
+
+    /** Corrige el producto por revisar. Si ya hay un borrador suyo, se abre ese. */
+    fun fixDoubt() {
+        val from = current.value as? Screen.Doubt ?: return
+        if (from.opening) return
+        val waiting = from.copy(opening = true)
+        current.value = waiting
+        viewModelScope.launch {
+            cleaning.join()
+            val draft = storing {
+                drafts.find(from.barcode) ?: services.products.correct(services.products.versions(from.barcode).last(), Instant.now())
+            }
             current.compareAndSet(waiting, if (draft == null) from else Screen.Review(draft.barcode))
         }
     }
@@ -307,12 +344,13 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
             if (from.saving) return
             photos.delete(from.file)
         }
-        if (from is Screen.Known && from.opening) return
+        if ((from is Screen.Known && from.opening) || (from is Screen.Doubt && from.opening)) return
         if (from is Screen.Backups && backup.state.value == BackupState.Working) return
         if (from is Screen.Checking) asking?.cancel()
         current.value = when (from) {
             is Screen.TypeCode -> Screen.Scan()
             is Screen.Photos -> Screen.Review(from.barcode)
+            is Screen.FindIngredient -> from.from
             is Screen.TakePhoto -> if (from.fromDraft) Screen.Photos(from.barcode) else Screen.Home
             is Screen.Crop -> if (from.fromDraft) Screen.Photos(from.barcode) else Screen.Home
             else -> Screen.Home

@@ -7,6 +7,7 @@ import com.digestapi.capture.domain.Draft
 import com.digestapi.capture.domain.IngredientTable
 import com.digestapi.capture.domain.Step
 import com.digestapi.capture.domain.confirmList
+import com.digestapi.capture.domain.doubts
 import com.digestapi.capture.ui.Screen
 import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
@@ -17,6 +18,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
@@ -33,9 +36,15 @@ class ReviewModel(
 ) {
     private val work = Channel<suspend () -> Unit>(Channel.UNLIMITED)
 
-    /** Nula hasta que se carga. */
-    val table: StateFlow<IngredientTable?> =
+    private val loaded: StateFlow<IngredientTable?> =
         flow { emit(services.loadTable()) }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, null)
+
+    /** La tabla con los sinónimos guardados. Nula hasta que se carga. */
+    val table: StateFlow<IngredientTable?> = loaded.filterNotNull().combine(services.synonyms.synonyms) { table, synonyms -> table.withSynonyms(synonyms) }
+        .flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, null)
+
+    /** Con los sinónimos guardados en este momento, aunque [table] todavía no los tenga. */
+    internal suspend fun currentTable(): IngredientTable = loaded.filterNotNull().first().withSynonyms(services.synonyms.synonyms.first())
 
     /** Alias de quien revisa. Nulo si aún no se ha escrito. */
     val reviewer: StateFlow<String?> = services.products.reviewer.stateIn(scope, SharingStarted.Eagerly, null)
@@ -50,6 +59,11 @@ class ReviewModel(
         }
     }
 
+    /** Otro cambio que no debe cruzarse con los de la revisión. */
+    internal fun enqueue(task: suspend () -> Unit) {
+        work.trySend(task)
+    }
+
     fun change(barcode: Barcode, change: (Draft) -> Draft) {
         work.trySend { services.drafts.update(barcode, change) }
     }
@@ -57,12 +71,12 @@ class ReviewModel(
     /** Confirma [step] solo si lo guardado es lo que se está viendo: una lectura puede llegar en ese momento. */
     fun confirm(seen: Draft, step: Step) {
         work.trySend {
-            val table = table.first { it != null }
+            val table = currentTable()
             var confirmed = false
             services.drafts.update(seen.barcode) { saved ->
                 if (!saved.showsTheSame(seen) || Step.entries.take(step.ordinal).any { it !in saved.confirmed }) return@update saved
                 confirmed = true
-                if (step == Step.LIST) saved.confirmList(checkNotNull(table)) else saved.confirm(step)
+                if (step == Step.LIST) saved.confirmList(table) else saved.confirm(step)
             }
             if (confirmed) go(seen.barcode, Screen.Review(seen.barcode))
         }
@@ -79,9 +93,9 @@ class ReviewModel(
             try {
                 val saved = services.drafts.find(seen.barcode)
                 val alias = services.products.reviewer.first()
-                val table = checkNotNull(table.first { it != null })
+                val table = currentTable()
                 if (saved != null && alias != null && saved.showsTheSame(seen) && Approval.missing(saved).isEmpty()) {
-                    services.products.approve(saved, alias, Instant.now(), table.version)
+                    services.products.approve(saved, alias, Instant.now(), table.version, saved.doubts(table))
                     go(seen.barcode, Screen.Home)
                 }
             } finally {

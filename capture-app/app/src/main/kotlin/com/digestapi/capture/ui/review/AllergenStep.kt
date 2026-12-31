@@ -61,7 +61,7 @@ internal fun ColumnScope.AllergenStep(draft: Draft, step: Step, table: Ingredien
         return
     }
     val traces = step == Step.TRACES
-    val proposal = remember(draft.text, table) { AllergenProposal.of(draft.text, table) }
+    val proposal = remember(draft.text, draft.items, table) { AllergenProposal.of(draft.text, table, draft.items) }
     val place = if (traces) proposal.traces else proposal.contains
     val answer = if (traces) draft.traces else draft.contains
     val unmarked = place.unmarked(answer)

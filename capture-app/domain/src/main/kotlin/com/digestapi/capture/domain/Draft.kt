@@ -115,6 +115,9 @@ data class Draft internal constructor(
 
     fun editItems(items: List<ListItem>): Draft = copy(items = items, itemsEdited = true).listChanged()
 
+    /** La lista es la misma, pero ya no significa lo mismo. */
+    internal fun reviewAgain(): Draft = listChanged()
+
     /** Nulo para dejarlo sin elegir. */
     fun answerContains(answer: AllergenAnswer?) = copy(contains = answer, confirmed = confirmed - Step.CONTAINS)
 

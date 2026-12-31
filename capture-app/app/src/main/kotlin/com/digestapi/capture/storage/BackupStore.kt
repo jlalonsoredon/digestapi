@@ -5,6 +5,7 @@ import com.digestapi.capture.domain.BackupException
 import com.digestapi.capture.domain.BackupFormat
 import com.digestapi.capture.domain.IngredientTable
 import com.digestapi.capture.domain.Product
+import com.digestapi.capture.domain.Synonym
 import com.digestapi.capture.domain.VersionPhoto
 import com.digestapi.capture.domain.Withdrawal
 import java.io.BufferedOutputStream
@@ -27,7 +28,8 @@ interface BackupFile {
     fun discard()
 }
 
-data class Restored(val added: Int, val kept: Int)
+/** [conflicts] son los nombres que aquí ya son otro ingrediente: se ha conservado lo del móvil. */
+data class Restored(val added: Int, val kept: Int, val synonyms: Int = 0, val conflicts: List<String> = emptyList())
 
 class BackupStore(database: CaptureDatabase, private val photos: PhotoStore) {
     private val dao = database.backups()
@@ -39,7 +41,9 @@ class BackupStore(database: CaptureDatabase, private val photos: PhotoStore) {
 
     /** Guarda todo lo aprobado y devuelve cuántos productos son. Solo cuenta como copia después de volver a leer el archivo. */
     suspend fun save(file: BackupFile, table: IngredientTable, at: Instant): Int = withContext(Dispatchers.IO + NonCancellable) {
-        val backup = Backup(Instant.ofEpochMilli(at.toEpochMilli()), dao.products().map { it.toProduct() })
+        val backup = with(dao.contents()) {
+            Backup(Instant.ofEpochMilli(at.toEpochMilli()), products.map { it.toProduct() }, synonyms.map { it.toSynonym() }, checks.map { it.toCheck() })
+        }
         try {
             BufferedOutputStream(file.output()).use { out ->
                 BackupFormat.write(out, backup, table) { photos.file(it.file).inputStream() }
@@ -59,10 +63,10 @@ class BackupStore(database: CaptureDatabase, private val photos: PhotoStore) {
     }
 
     /**
-     * Añade los productos que faltan. Las fotos se guardan mientras se comprueba el archivo; la base solo cambia, de una vez, si
+     * Añade los productos y los sinónimos que faltan. Las fotos se guardan mientras se comprueba el archivo; la base solo cambia, de una vez, si
      * todo vale. Las que no hagan falta se quitan, y si la app se corta, se limpian al volver a abrirla.
      */
-    suspend fun restore(file: BackupFile, now: Instant): Restored = withContext(Dispatchers.IO + NonCancellable) {
+    suspend fun restore(file: BackupFile, now: Instant, table: IngredientTable): Restored = withContext(Dispatchers.IO + NonCancellable) {
         val stored = mutableSetOf<String>()
         try {
             val received = mutableMapOf<String, String>()
@@ -75,12 +79,26 @@ class BackupStore(database: CaptureDatabase, private val photos: PhotoStore) {
                 val file = received.getValue(photo.sha256)
                 if (taken.add(file)) file else photos.copy(file).also { stored += it }
             }
-            val added = dao.restore(own.products.map { it.toRows() }, minOf(backup.createdAt, now).toEpochMilli()) { draft, last ->
-                draft.toDraft().continuing(last).toRows()
-            }
+            val copy = BackupRows(own.products.map { it.toRows() }, own.synonyms.map { it.toRow() }, own.checks.map { it.toRow() })
+            var missing = emptyList<Synonym>()
+            var conflicts = emptyList<Synonym>()
+            val added = dao.restore(
+                copy,
+                minOf(backup.createdAt, now).toEpochMilli(),
+                relinking(table),
+                missing = { saved ->
+                    val mine = saved.associate { it.name to it.ingredientId }
+                    val linked = table.withSynonyms(saved.map { it.toSynonym() })
+                    fun here(synonym: Synonym) = mine[synonym.name] ?: linked.recognize(synonym.name)?.id
+                    missing = own.synonyms.filter { here(it) == null }
+                    conflicts = own.synonyms.filter { here(it) != null && here(it) != it.ingredientId }
+                    missing.map { it.toRow() }
+                },
+                continued = { draft, last -> draft.toDraft().continuing(last).toRows() },
+            )
             val used = own.products.filter { it.barcode.value in added }.flatMap { it.versions }.flatMap { it.photos }.map { it.file }.toSet()
             (stored - used).forEach { photos.delete(it) }
-            Restored(added.size, own.products.size - added.size)
+            Restored(added.size, own.products.size - added.size, missing.size, conflicts.map { it.originalName })
         } catch (@Suppress("TooGenericExceptionCaught") failure: Throwable) {
             stored.forEach { photos.delete(it) }
             throw failure
@@ -94,7 +112,7 @@ private fun Backup.withFiles(name: (VersionPhoto) -> String) = copy(
     },
 )
 
-private fun ProductRows.toProduct(): Product {
+internal fun ProductRows.toProduct(): Product {
     val at = product.withdrawnAt
     val reason = product.withdrawnReason
     return Product(

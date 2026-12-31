@@ -102,7 +102,7 @@
     <string name="backup_private_detail">Guárdalo donde solo lo veas tú. Los borradores no entran.</string>
     <string name="backup_last">Última copia: %s</string>
     <string name="backup_none">Todavía no hay ninguna copia</string>
-    <string name="backup_restore_hint">Al recuperar una copia se añaden los productos que falten. Los que ya están no se tocan.</string>
+    <string name="backup_restore_hint">Al recuperar una copia se añaden los productos y los sinónimos que falten. Lo que ya está no se toca.</string>
     <string name="backup_save">Guardar una copia</string>
     <string name="backup_restore">Recuperar una copia</string>
     <string name="backup_working">Trabajando… No cierres la app.</string>
@@ -122,6 +122,13 @@
         <item quantity="many">%d ya estaban y no se han tocado.</item>
         <item quantity="other">%d ya estaban y no se han tocado.</item>
     </plurals>
+    <plurals name="backup_synonyms">
+        <item quantity="one">%d sinónimo añadido.</item>
+        <item quantity="many">%d sinónimos añadidos.</item>
+        <item quantity="other">%d sinónimos añadidos.</item>
+    </plurals>
+    <string name="backup_conflicts">Aquí ya son otro ingrediente: %s.</string>
+    <string name="backup_conflicts_detail">Se ha conservado lo de este móvil.</string>
     <string name="backup_save_failed">No se ha podido guardar la copia.</string>
     <string name="backup_save_failed_detail">Prueba en otra carpeta. Si ha quedado un archivo a medias, no vale: bórralo.</string>
     <string name="backup_restore_failed">No se ha podido recuperar la copia.</string>
@@ -257,6 +264,39 @@
     <string name="alias">Alias</string>
     <string name="alias_approve">Guardar y aprobar</string>
     <string name="alias_save">Guardar</string>
+
+    <string name="ingredients">Ingredientes</string>
+    <string name="ingredients_new">Sin reconocer</string>
+    <string name="ingredients_new_hint">Están en lo aprobado y no en la tabla. Toca uno si es otro nombre de un ingrediente que sí está.</string>
+    <string name="ingredients_new_none">Todos los ingredientes de lo aprobado se reconocen.</string>
+    <string name="ingredients_synonyms">Sinónimos</string>
+    <string name="ingredients_synonyms_none">No has guardado ninguno.</string>
+    <string name="synonym_title">Sin reconocer</string>
+    <string name="synonym_intro">¿Es otro nombre de un ingrediente de la tabla? Búscalo. Si no estás seguro, déjalo así.</string>
+    <string name="synonym_search">Buscar en la tabla</string>
+    <string name="synonym_search_hint">Escribe al menos dos letras.</string>
+    <string name="synonym_no_match">Ningún nombre de la tabla lleva esas palabras.</string>
+    <string name="synonym_more">Hay más. Escribe algo más para acotar.</string>
+    <string name="synonym_leave">Dejarlo sin reconocer</string>
+    <string name="synonym_brings">Alérgenos: %s</string>
+    <string name="synonym_confirm">¿«%1$s» es «%2$s»?</string>
+    <string name="synonym_inherits">Heredará sus alérgenos: %s.</string>
+    <string name="synonym_inherits_none">La tabla no da ningún alérgeno a ese ingrediente, así que no heredará ninguno.</string>
+    <string name="synonym_lost">Atención: por ese nombre, dejará de proponerse: %s.</string>
+    <string name="synonym_for_all">Valdrá para todos los productos que lo lleven. Lo puedes deshacer en «Ingredientes».</string>
+    <string name="synonym_save">Guardar sinónimo</string>
+    <string name="synonym_of">Es «%s»</string>
+    <string name="synonym_gone">Su ingrediente ya no está en la tabla. No se usa.</string>
+    <string name="synonym_undo">Deshacer</string>
+    <string name="synonym_undo_name">Deshacer: %s</string>
+    <string name="synonym_undo_title">¿Deshacer el sinónimo «%s»?</string>
+    <string name="synonym_undo_detail">Volverá a quedar sin reconocer en todos los productos. Los borradores ya revisados que lo lleven tendrán que revisarse otra vez. En lo aprobado no cambia ningún alérgeno.</string>
+    <string name="doubt_badge">Por revisar: %s</string>
+    <string name="doubt_title">¿Contiene %s?</string>
+    <string name="doubt_reason">«%1$s» es otro nombre de «%2$s», que trae: %3$s.</string>
+    <string name="doubt_marked">Marcado en «Contiene»: %s.</string>
+    <string name="doubt_hint">Mira la foto. Si falta, corrígelo con una versión nueva.</string>
+    <string name="doubt_accept">Está bien así</string>
 
     <string name="save_failed">No se ha podido guardar.</string>
     <string name="save_failed_detail">Puede que no quede espacio en el móvil. Libera algo y prueba otra vez.</string>

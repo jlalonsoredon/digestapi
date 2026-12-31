@@ -25,11 +25,15 @@ import com.digestapi.capture.ui.capture.ScanScreen
 import com.digestapi.capture.ui.capture.TakePhotoScreen
 import com.digestapi.capture.ui.capture.TypeCodeScreen
 import com.digestapi.capture.ui.components.Question
+import com.digestapi.capture.ui.home.HomeActions
 import com.digestapi.capture.ui.home.HomeScreen
 import com.digestapi.capture.ui.repeated.CheckingScreen
 import com.digestapi.capture.ui.repeated.InOffScreen
 import com.digestapi.capture.ui.repeated.KnownProductScreen
 import com.digestapi.capture.ui.review.ReviewScreen
+import com.digestapi.capture.ui.synonyms.DoubtScreen
+import com.digestapi.capture.ui.synonyms.FindIngredientScreen
+import com.digestapi.capture.ui.synonyms.IngredientsScreen
 import com.digestapi.capture.ui.theme.LocalPalette
 import java.time.Instant
 
@@ -41,6 +45,9 @@ fun CaptureApp(model: CaptureViewModel, services: CaptureServices) {
     val saveFailed by model.saveFailed.collectAsStateWithLifecycle()
     val approvals by model.backup.approvals.collectAsStateWithLifecycle()
     val lastBackup by model.backup.lastBackup.collectAsStateWithLifecycle()
+    val doubtful by model.synonyms.doubtful.collectAsStateWithLifecycle()
+    val table by model.review.table.collectAsStateWithLifecycle()
+    val reviewer by model.review.reviewer.collectAsStateWithLifecycle()
     var now by remember { mutableStateOf(Instant.now()) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { now = Instant.now() }
     val daysWaiting = BackupReminder.daysWaiting(approvals, lastBackup, now)
@@ -49,8 +56,17 @@ fun CaptureApp(model: CaptureViewModel, services: CaptureServices) {
     Box(Modifier.fillMaxSize().background(LocalPalette.current.background).safeDrawingPadding()) {
         when (val shown = screen) {
             Screen.Home -> HomeScreen(
-                drafts, approved, daysWaiting, services.photos, model::openScan, model::openReview, model::openBackups,
+                drafts, doubtful, approved, daysWaiting, services.photos,
+                HomeActions(model::openScan, model::openReview, model::openDoubt, model::openBackups, model::openIngredients),
             )
+            Screen.Ingredients -> IngredientsScreen(model.synonyms, table, model::findIngredient, model::back)
+            is Screen.FindIngredient ->
+                FindIngredientScreen(shown.name, table, { model.synonyms.save(shown.name, it) }, model::back)
+            is Screen.Doubt -> doubtful?.find { it.version.barcode == shown.barcode }?.let { product ->
+                DoubtScreen(
+                    product, table, reviewer, services.photos, !shown.opening, { model.synonyms.accept(product, it) }, model::fixDoubt, model::back,
+                )
+            }
             Screen.Backups -> BackupScreen(model.backup, model::back)
             is Screen.Scan -> ScanScreen(shown.problem, services.cameras, model::scanned, model::openTyping, model::back)
             is Screen.TypeCode -> TypeCodeScreen(shown.problem, model::typed, model::back)
@@ -71,6 +87,7 @@ fun CaptureApp(model: CaptureViewModel, services: CaptureServices) {
                     services.photos,
                     onStep = { model.openStep(draft.barcode, it) },
                     onPhotos = { model.openPhotos(draft.barcode) },
+                    onFind = model::findIngredient,
                     onClose = model::back,
                 )
             }

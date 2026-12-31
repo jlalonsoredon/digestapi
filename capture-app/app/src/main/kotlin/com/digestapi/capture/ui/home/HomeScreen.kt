@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.digestapi.capture.R
 import com.digestapi.capture.domain.Barcode
+import com.digestapi.capture.domain.CropArea
 import com.digestapi.capture.domain.Draft
 import com.digestapi.capture.domain.OffStatus
 import com.digestapi.capture.storage.PhotoStore
@@ -42,6 +43,8 @@ import com.digestapi.capture.ui.components.LabelImage
 import com.digestapi.capture.ui.components.MainButton
 import com.digestapi.capture.ui.components.Notice
 import com.digestapi.capture.ui.components.SoftButton
+import com.digestapi.capture.ui.synonyms.DoubtfulProduct
+import com.digestapi.capture.ui.synonyms.namesOf
 import com.digestapi.capture.ui.theme.LocalPalette
 import java.time.Instant
 import java.time.LocalDate
@@ -49,29 +52,38 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+class HomeActions(
+    val scan: () -> Unit,
+    val open: (Barcode) -> Unit,
+    val doubt: (Barcode) -> Unit,
+    val backups: () -> Unit,
+    val ingredients: () -> Unit,
+)
+
 @Composable
 fun HomeScreen(
     drafts: List<Draft>?,
+    doubtful: List<DoubtfulProduct>?,
     approved: Int,
     daysWaiting: Long?,
     photos: PhotoStore,
-    onScan: () -> Unit,
-    onOpen: (Barcode) -> Unit,
-    onBackups: () -> Unit,
+    actions: HomeActions,
 ) {
     Box(Modifier.fillMaxSize()) {
         // Nulo solo mientras se leen: no se dice que no hay nada antes de saberlo.
-        if (drafts != null) {
+        if (drafts != null && doubtful != null) {
             LazyColumn(
                 Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 112.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                item { Heading(drafts.size) }
-                drafts.firstOrNull()?.let { item(it.barcode.value) { FirstDraft(it, photos) { onOpen(it.barcode) } } }
-                items(drafts.drop(1), { it.barcode.value }) { draft -> OtherDraft(draft, photos) { onOpen(draft.barcode) } }
-                if (approved > 0) {
-                    item { Hint(R.drawable.ic_check, pluralStringResource(R.plurals.home_approved, approved, approved), Modifier.padding(4.dp)) }
+                item { Heading(drafts.size + doubtful.size) }
+                items(doubtful, { "doubt-${it.version.barcode.value}" }) { Doubtful(it, photos) { actions.doubt(it.version.barcode) } }
+                drafts.firstOrNull()?.let { item(it.barcode.value) { FirstDraft(it, photos) { actions.open(it.barcode) } } }
+                items(drafts.drop(1), { it.barcode.value }) { draft -> OtherDraft(draft, photos) { actions.open(draft.barcode) } }
+                val ready = approved - doubtful.size
+                if (ready > 0) {
+                    item { Hint(R.drawable.ic_check, pluralStringResource(R.plurals.home_approved, ready, ready), Modifier.padding(4.dp)) }
                 }
                 if (daysWaiting != null) {
                     item {
@@ -79,15 +91,20 @@ fun HomeScreen(
                             R.drawable.ic_download,
                             pluralStringResource(R.plurals.backup_reminder, daysWaiting.toInt(), daysWaiting),
                             stringResource(R.string.backup_reminder_detail),
-                            Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onBackups),
+                            Modifier.clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = actions.backups),
                         )
                     }
                 }
-                item { SoftButton(stringResource(R.string.backups), onBackups, icon = R.drawable.ic_download) }
+                item {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SoftButton(stringResource(R.string.backups), actions.backups, icon = R.drawable.ic_download)
+                        SoftButton(stringResource(R.string.ingredients), actions.ingredients)
+                    }
+                }
             }
         }
         MainButton(
-            stringResource(R.string.scan), onScan, Modifier.align(Alignment.BottomCenter).padding(24.dp), icon = R.drawable.ic_scan,
+            stringResource(R.string.scan), actions.scan, Modifier.align(Alignment.BottomCenter).padding(24.dp), icon = R.drawable.ic_scan,
         )
     }
 }
@@ -102,6 +119,32 @@ private fun Heading(count: Int) {
                 stringResource(R.string.home_empty_detail), color = LocalPalette.current.secondary, style = MaterialTheme.typography.bodyLarge,
             )
         }
+    }
+}
+
+/** Aprobado, pero un sinónimo le trae un alérgeno sin marcar. */
+@Composable
+private fun Doubtful(product: DoubtfulProduct, photos: PhotoStore, onOpen: () -> Unit) {
+    val version = product.version
+    val palette = LocalPalette.current
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.warning).clickable(role = Role.Button, onClick = onOpen)
+            .heightIn(min = 64.dp).padding(12.dp),
+        Arrangement.spacedBy(12.dp),
+        Alignment.CenterVertically,
+    ) {
+        LabelImage(photos, version.photos.first().file, CropArea.FULL, null, Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)))
+        Column(Modifier.weight(1f)) {
+            Text(version.name, style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_warning), null, Modifier.size(18.dp), palette.text)
+                Text(
+                    stringResource(R.string.doubt_badge, namesOf(product.doubts.map { it.allergen }.toSet())),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+        Icon(painterResource(R.drawable.ic_chevron), null, Modifier.size(24.dp), palette.text)
     }
 }
 

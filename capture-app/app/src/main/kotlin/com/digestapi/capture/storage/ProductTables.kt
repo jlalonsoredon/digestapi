@@ -84,6 +84,10 @@ interface ProductDao {
     @Query("SELECT file FROM version_photo")
     suspend fun photoFiles(): List<String>
 
+    @Transaction
+    @Query("SELECT * FROM product ORDER BY barcode")
+    fun approved(): Flow<List<ProductRows>>
+
     @Query("SELECT alias FROM reviewer WHERE id = 1")
     fun reviewer(): Flow<String?>
 
@@ -111,6 +115,9 @@ interface ProductDao {
     @Insert
     suspend fun insertDraft(draft: DraftRow, photos: List<DraftPhotoRow>, items: List<DraftItemRow>, allergens: List<DraftAllergenRow>)
 
+    @Insert
+    suspend fun insertChecks(checks: List<AllergenCheckRow>)
+
     /** Falso, sin cambiar nada, si ya hay un borrador de ese código. */
     @Transaction
     suspend fun addDraft(rows: DraftRows): Boolean {
@@ -121,10 +128,11 @@ interface ProductDao {
 
     /** Crea la versión y quita el borrador, o no hace nada. */
     @Transaction
-    suspend fun approve(barcode: String, version: (draft: DraftRows?, lastNumber: Int?) -> VersionRows) {
+    suspend fun approve(barcode: String, checks: (number: Int) -> List<AllergenCheckRow>, version: (draft: DraftRows?, lastNumber: Int?) -> VersionRows) {
         val rows = version(draft(barcode), lastNumber(barcode))
         insert(ProductRow(barcode, null, null))
         insert(rows.version, rows.items, rows.allergens, rows.photos)
+        insertChecks(checks(rows.version.number))
         deleteDraft(barcode)
     }
 }

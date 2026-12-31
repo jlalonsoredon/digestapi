@@ -1,16 +1,20 @@
 package com.digestapi.capture.storage
 
+import com.digestapi.capture.domain.AllergenCheck
+import com.digestapi.capture.domain.AllergenDoubt
 import com.digestapi.capture.domain.Approval
 import com.digestapi.capture.domain.Barcode
 import com.digestapi.capture.domain.Draft
 import com.digestapi.capture.domain.ListItem
 import com.digestapi.capture.domain.NewVersion
+import com.digestapi.capture.domain.Product
 import com.digestapi.capture.domain.Version
 import com.digestapi.capture.domain.VersionPhoto
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 class ProductStore(database: CaptureDatabase, private val photos: PhotoStore) {
@@ -18,6 +22,9 @@ class ProductStore(database: CaptureDatabase, private val photos: PhotoStore) {
 
     /** Productos aprobados, sin contar los retirados. */
     val approvedCount: Flow<Int> = dao.approvedCount()
+
+    /** Todos los aprobados, también los retirados, con sus versiones. */
+    val approved: Flow<List<Product>> = dao.approved().map { all -> all.map { it.toProduct() } }
 
     /** Nulo hasta que se escribe la primera vez. */
     val reviewer: Flow<String?> = dao.reviewer()
@@ -49,16 +56,17 @@ class ProductStore(database: CaptureDatabase, private val photos: PhotoStore) {
 
     /**
      * Aprueba [draft] si sigue siendo lo guardado. Primero se guardan los recortes, luego cambia la base de una vez y al final se
-     * borran las fotos enteras: un corte en cualquier punto solo deja ficheros sin usar, que se limpian al abrir la app.
+     * borran las fotos enteras: un corte en cualquier punto solo deja ficheros sin usar, que se limpian al abrir la app. [accepted]
+     * son los alérgenos de un sinónimo que se aprueban sin marcar, ya confirmado: quedan como mirados.
      */
-    suspend fun approve(draft: Draft, reviewer: String, at: Instant, tableVersion: String): Version =
+    suspend fun approve(draft: Draft, reviewer: String, at: Instant, tableVersion: String, accepted: List<AllergenDoubt> = emptyList()): Version =
         withContext(Dispatchers.IO + NonCancellable) {
             check(Approval.missing(draft).isEmpty()) { "Faltan datos para aprobar" }
             val crops = mutableListOf<VersionPhoto>()
             var approved: Version? = null
             try {
                 draft.photos.forEach { photo -> crops += photos.saveCrop(photo.file, photo.crop).let { VersionPhoto(it.file, it.sha256) } }
-                dao.approve(draft.barcode.value) { saved, last ->
+                dao.approve(draft.barcode.value, { number -> accepted.map { it.toRow(draft, number, reviewer, at) } }) { saved, last ->
                     check(saved?.toDraft()?.checkedInOff(draft.offStatus) == draft) { "El borrador ha cambiado" }
                     Approval.approve(draft, crops, last, reviewer, at, tableVersion).also { approved = it }.toRows()
                 }
@@ -70,6 +78,9 @@ class ProductStore(database: CaptureDatabase, private val photos: PhotoStore) {
             checkNotNull(approved)
         }
 }
+
+private fun AllergenDoubt.toRow(draft: Draft, number: Int, reviewer: String, at: Instant) =
+    AllergenCheck(draft.barcode, number, allergen, synonym.name, reviewer.trim(), at).toRow()
 
 internal fun Version.toRows(): VersionRows {
     val code = barcode.value

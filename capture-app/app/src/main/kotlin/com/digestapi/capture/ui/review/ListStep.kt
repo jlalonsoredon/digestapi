@@ -1,6 +1,7 @@
 package com.digestapi.capture.ui.review
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -43,6 +44,7 @@ import com.digestapi.capture.domain.IngredientTable
 import com.digestapi.capture.domain.ListEditing
 import com.digestapi.capture.domain.ListItem
 import com.digestapi.capture.domain.Step
+import com.digestapi.capture.domain.canBeSynonym
 import com.digestapi.capture.ui.components.MainButton
 import com.digestapi.capture.ui.components.SoftButton
 import com.digestapi.capture.ui.theme.LocalPalette
@@ -50,7 +52,7 @@ import com.digestapi.capture.ui.theme.LocalPalette
 private const val NONE = -1
 
 @Composable
-internal fun ColumnScope.ListStep(draft: Draft, table: IngredientTable?, model: ReviewModel) {
+internal fun ColumnScope.ListStep(draft: Draft, table: IngredientTable?, model: ReviewModel, onFind: (name: String) -> Unit) {
     var fixing by remember { mutableStateOf(false) }
     var chosen by remember { mutableIntStateOf(NONE) }
     var splitting by remember { mutableStateOf(false) }
@@ -89,7 +91,9 @@ internal fun ColumnScope.ListStep(draft: Draft, table: IngredientTable?, model: 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             items.forEachIndexed { index, item ->
                 val select = { chosen = if (chosen == index) NONE else index }
-                IngredientRow(item, table != null && table.recognize(item.text) == null, fixing && chosen == index, select.takeIf { fixing })
+                val unknown = table != null && table.recognize(item.text) == null
+                val find = { onFind(item.name) }.takeIf { !fixing && unknown && item.canBeSynonym }
+                IngredientRow(item, unknown, fixing && chosen == index, select.takeIf { fixing }, find)
                 if (fixing && chosen == index) {
                     Actions(
                         onJoin = { edit { ListEditing.join(it, index, draft.text) } }.takeIf { index < items.lastIndex },
@@ -111,15 +115,20 @@ internal fun ColumnScope.ListStep(draft: Draft, table: IngredientTable?, model: 
 }
 
 @Composable
-private fun IngredientRow(item: ListItem, unrecognized: Boolean, selected: Boolean, onSelect: (() -> Unit)?) {
+private fun IngredientRow(item: ListItem, unrecognized: Boolean, selected: Boolean, onSelect: (() -> Unit)?, onFind: (() -> Unit)?) {
     val palette = LocalPalette.current
     val level = stringResource(R.string.list_level, item.level)
+    val findText = stringResource(R.string.synonym_search)
     val color = if (selected) palette.soft else if (unrecognized) palette.warning else palette.background
     FlowRow(
         Modifier.padding(start = (item.level.coerceAtMost(4) * 20).dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(color)
-            .then(if (onSelect == null) Modifier else Modifier.selectable(selected, role = Role.Button, onClick = onSelect))
+            .then(
+                if (onSelect != null) Modifier.selectable(selected, role = Role.Button, onClick = onSelect)
+                else if (onFind != null) Modifier.clickable(onClickLabel = findText, role = Role.Button, onClick = onFind)
+                else Modifier,
+            )
             .semantics(mergeDescendants = true) { if (item.level > 0) stateDescription = level }
-            .heightIn(min = if (onSelect == null) 36.dp else 48.dp).padding(horizontal = 8.dp, vertical = 6.dp),
+            .heightIn(min = if (onSelect == null && onFind == null) 36.dp else 48.dp).padding(horizontal = 8.dp, vertical = 6.dp),
         Arrangement.SpaceBetween,
         Arrangement.Center,
         Alignment.CenterVertically,
@@ -134,6 +143,7 @@ private fun IngredientRow(item: ListItem, unrecognized: Boolean, selected: Boole
             if (unrecognized) {
                 Icon(painterResource(R.drawable.ic_help), null, Modifier.size(18.dp))
                 Text(stringResource(R.string.list_unrecognized), style = MaterialTheme.typography.bodyMedium)
+                if (onFind != null) Icon(painterResource(R.drawable.ic_chevron), null, Modifier.size(20.dp))
             }
         }
     }

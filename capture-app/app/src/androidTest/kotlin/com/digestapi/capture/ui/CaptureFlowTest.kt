@@ -31,6 +31,7 @@ import com.digestapi.capture.storage.CaptureDatabase
 import com.digestapi.capture.storage.DraftStore
 import com.digestapi.capture.storage.PhotoStore
 import com.digestapi.capture.storage.ProductStore
+import com.digestapi.capture.storage.SynonymStore
 import com.digestapi.capture.ui.theme.CaptureTheme
 import java.io.File
 import java.io.IOException
@@ -78,7 +79,7 @@ class CaptureFlowTest {
 
     private fun start() {
         val photos = PhotoStore(folder)
-        val services = CaptureServices(drafts, ProductStore(database, photos), BackupStore(database, photos), photos, reader, cameras, FakeOff()) { smallTable() }
+        val services = CaptureServices(drafts, ProductStore(database, photos), BackupStore(database, photos), SynonymStore(database), photos, reader, cameras, FakeOff()) { smallTable() }
         val model = CaptureViewModel(services).also { running = it }
         compose.setContent { WithoutKeyboard { CaptureTheme { CaptureApp(model, services) } } }
     }

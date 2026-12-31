@@ -24,11 +24,13 @@ import com.digestapi.capture.domain.CropArea
 import com.digestapi.capture.domain.Draft
 import com.digestapi.capture.domain.DraftPhoto
 import com.digestapi.capture.domain.Step
+import com.digestapi.capture.domain.Synonym
 import com.digestapi.capture.storage.BackupStore
 import com.digestapi.capture.storage.CaptureDatabase
 import com.digestapi.capture.storage.DraftStore
 import com.digestapi.capture.storage.PhotoStore
 import com.digestapi.capture.storage.ProductStore
+import com.digestapi.capture.storage.SynonymStore
 import com.digestapi.capture.storage.UriBackupFile
 import com.digestapi.capture.ui.theme.CaptureTheme
 import java.io.File
@@ -92,7 +94,7 @@ class BackupScreenTest {
     }
 
     private fun start() {
-        val services = CaptureServices(drafts, products, BackupStore(database, photos), photos, null, FakeCameras(), FakeOff()) { smallTable() }
+        val services = CaptureServices(drafts, products, BackupStore(database, photos), SynonymStore(database), photos, null, FakeCameras(), FakeOff()) { smallTable() }
         val started = CaptureViewModel(services).also { model = it }
         compose.setContent {
             WithoutKeyboard { CompositionLocalProvider(LocalActivityResultRegistryOwner provides picker) { CaptureTheme { CaptureApp(started, services) } } }
@@ -216,5 +218,20 @@ class BackupScreenTest {
         compose.onNodeWithText("No se ha podido", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Copia guardada", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Guardar una copia").assertExists()
+    }
+
+    @Test
+    fun avisaDeLosSinonimosQueNoCoinciden() {
+        approve(daysAgo = 1)
+        val at = Instant.EPOCH
+        runBlocking { SynonymStore(database).run { save(Synonym("Raro", "en:sugar", at), smallTable()) && save(Synonym("Otro", "en:sugar", at), smallTable()) } }
+        saveOutside()
+        deleteAll()
+        runBlocking { SynonymStore(database).save(Synonym("raro", "en:salt", at), smallTable()) }
+        start()
+        press("Copias")
+        press("Recuperar una copia")
+        waitFor("1 sinónimo añadido.")
+        waitFor("Aquí ya son otro ingrediente: «Raro».")
     }
 }

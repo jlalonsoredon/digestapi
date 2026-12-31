@@ -22,7 +22,7 @@ Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
   de recorte, lectura e informe (probados en el emulador). Falta la lectura real en el móvil, en pausa: el usuario no puede conectarlo por ahora. Después,
   comparar los lectores y elegir uno.
 - [ ] App de captura: diseño y entrevista terminados el 2026-12-31. Especificación
-  `specs/002-captura-movil/` aprobada el mismo día; plan aprobado también. En `capture-app/`, hechas la base común y las historias 1, capturar, 2, revisar y aprobar, 3, avisos y versiones nuevas, y 5, copiar y recuperar (tareas T001 a T045), probadas en el emulador; sigue la historia 4, sinónimos, que también tienen que entrar en la copia (T057).
+  `specs/002-captura-movil/` aprobada el mismo día; plan aprobado también. En `capture-app/`, hechas la base común y las historias 1, capturar, 2, revisar y aprobar, 3, avisos y versiones nuevas, 4, sinónimos, y 5, copiar y recuperar (tareas T001 a T049 y T057), probadas en el emulador; sigue la historia 6, borrar y retirar.
 - [ ] Especificación de la API.
 
 ## Decisiones

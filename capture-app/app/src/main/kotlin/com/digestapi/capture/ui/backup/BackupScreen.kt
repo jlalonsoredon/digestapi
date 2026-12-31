@@ -35,6 +35,7 @@ import com.digestapi.capture.ui.components.Notice
 import com.digestapi.capture.ui.components.SoftButton
 import com.digestapi.capture.ui.repeated.ProductPage
 import com.digestapi.capture.ui.repeated.Secondary
+import com.digestapi.capture.ui.review.joined
 import com.digestapi.capture.ui.theme.LocalPalette
 import java.time.LocalDate
 import java.time.ZoneId
@@ -82,12 +83,17 @@ private fun Outcome(state: BackupState) {
         BackupState.Working -> Text(stringResource(R.string.backup_working), spoken, style = MaterialTheme.typography.titleMedium)
         is BackupState.Saved -> Done(R.drawable.ic_check, listOf(pluralStringResource(R.plurals.backup_saved, state.products, state.products)), spoken)
         is BackupState.Recovered -> {
-            val (added, kept) = state.result
+            val (added, kept, synonyms, conflicts) = state.result
             val lines = listOfNotNull(
                 if (added == 0) stringResource(R.string.backup_added_none) else pluralStringResource(R.plurals.backup_added, added, added),
                 if (kept == 0) null else pluralStringResource(R.plurals.backup_kept, kept, kept),
+                if (synonyms == 0) null else pluralStringResource(R.plurals.backup_synonyms, synonyms, synonyms),
             )
             Done(R.drawable.ic_check, lines, spoken)
+            if (conflicts.isNotEmpty()) {
+                val names = joined(conflicts.map { stringResource(R.string.found_quote, it) })
+                Notice(R.drawable.ic_warning, stringResource(R.string.backup_conflicts, names), stringResource(R.string.backup_conflicts_detail))
+            }
         }
         BackupState.SaveFailed ->
             Notice(R.drawable.ic_warning, stringResource(R.string.backup_save_failed), stringResource(R.string.backup_save_failed_detail), spoken)

@@ -15,9 +15,14 @@ data class PlaceProposal(val text: String, val found: List<FoundAllergen>, val m
 /** Propuesta de alérgenos de una etiqueta. No detectar ninguno nunca equivale a «no indica ninguno». */
 data class AllergenProposal(val contains: PlaceProposal, val traces: PlaceProposal) {
     companion object {
-        fun of(label: String, table: IngredientTable): AllergenProposal {
+        /** Un sinónimo de [items] cuenta aunque sus palabras no vayan seguidas en la etiqueta; entonces no hay nada que subrayar. */
+        fun of(label: String, table: IngredientTable, items: List<ListItem> = emptyList()): AllergenProposal {
             val parts = LabelParts.of(label)
-            return AllergenProposal(place(listOf(parts.ingredients, parts.contains), table), place(listOf(parts.traces), table))
+            val contains = place(listOf(parts.ingredients, parts.contains), table)
+            val known = contains.found.map { it.allergen }
+            val others = items.flatMap { item -> table.synonymAllergens(item.text).map { it.allergen to item.name } }
+                .filter { it.first !in known }.groupBy({ it.first }, { it.second }).map { FoundAllergen(it.key, it.value.distinct()) }
+            return AllergenProposal(contains.copy(found = contains.found + others), place(listOf(parts.traces), table))
         }
 
         private fun place(parts: List<String>, table: IngredientTable): PlaceProposal {
@@ -44,7 +49,7 @@ data class AllergenProposal(val contains: PlaceProposal, val traces: PlacePropos
 /** Confirma la lista y, la primera vez, marca lo detectado. Lo que viene de la versión que se corrige se conserva. */
 fun Draft.confirmList(table: IngredientTable): Draft {
     if (Step.LIST in confirmed) return this
-    val proposal = AllergenProposal.of(text, table)
+    val proposal = AllergenProposal.of(text, table, items)
     fun answer(place: PlaceProposal) =
         place.found.map { it.allergen }.toSet().takeIf { it.isNotEmpty() }?.let { AllergenAnswer.Listed(it) }
     return answerContains(contains ?: answer(proposal.contains)).answerTraces(traces ?: answer(proposal.traces)).confirm(Step.LIST)

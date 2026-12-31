@@ -12,12 +12,14 @@ import com.digestapi.capture.storage.CaptureDatabase
 import com.digestapi.capture.storage.DraftStore
 import com.digestapi.capture.storage.PhotoStore
 import com.digestapi.capture.storage.ProductStore
+import com.digestapi.capture.storage.SynonymStore
 import java.io.File
 
 class CaptureServices(
     val drafts: DraftStore,
     val products: ProductStore,
     val backups: BackupStore,
+    val synonyms: SynonymStore,
     val photos: PhotoStore,
     val reader: LabelReader?,
     val cameras: Cameras,
@@ -32,7 +34,9 @@ class CaptureApplication : Application() {
         val photos = PhotoStore(File(filesDir, "photos"))
         val products = ProductStore(database, photos)
         val backups = BackupStore(database, photos)
-        CaptureServices(DraftStore(database), products, backups, photos, reader = null, DeviceCameras(), OffClient(BuildConfig.VERSION_NAME)) {
+        CaptureServices(
+            DraftStore(database), products, backups, SynonymStore(database), photos, reader = null, DeviceCameras(), OffClient(BuildConfig.VERSION_NAME),
+        ) {
             IngredientTable.parse(assets.open("ingredients.tsv").bufferedReader().use { it.readText() })
         }
     }

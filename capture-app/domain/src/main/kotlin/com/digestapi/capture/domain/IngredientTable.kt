@@ -5,18 +5,60 @@ data class Ingredient(val id: String, val name: String, val allergens: Set<Aller
 /** Alérgeno detectado y palabras de la etiqueta que lo motivan. */
 data class AllergenHit(val allergen: Allergen, val words: String)
 
-/** Nombre con alérgenos y su lugar en el texto. */
-internal data class AllergenMatch(val allergens: Set<Allergen>, val range: IntRange)
+/** Nombre con alérgenos, como se compara, y su lugar en el texto. */
+internal data class AllergenMatch(val key: String, val allergens: Set<Allergen>, val range: IntRange)
 
-/** Tabla de ingredientes con todos sus nombres. Nunca enlaza por parecido. */
+/** Tabla de ingredientes con todos sus nombres y los sinónimos guardados. Nunca enlaza por parecido. */
 class IngredientTable private constructor(
     val version: String,
     private val byName: Map<String, Ingredient>,
     private val allergensByName: Map<String, Set<Allergen>>,
+    private val byId: Map<String, Ingredient>,
+    /** Los sinónimos en uso, por su nombre. */
+    private val synonyms: Map<String, Synonym> = emptyMap(),
+    original: IngredientTable? = null,
 ) {
+    /** La tabla sin ningún sinónimo. */
+    private val original: IngredientTable = original ?: this
     private val longest = allergensByName.keys.maxOf { it.split(' ').size }
 
-    fun recognize(text: String): Ingredient? = byName[searchKey(text)] ?: byName[searchKey(text.replace(PERCENTAGE, " "))]
+    fun recognize(text: String): Ingredient? = recognizedKey(text)?.let(byName::getValue)
+
+    private fun recognizedKey(text: String) = searchKey(text).takeIf { it in byName } ?: nameKey(text).takeIf { it in byName }
+
+    /**
+     * La misma tabla con estos sinónimos y ningún otro. Un nombre que ya está en ella no cambia, y un sinónimo cuyo ingrediente no
+     * está no se usa.
+     */
+    fun withSynonyms(synonyms: List<Synonym>): IngredientTable {
+        val used = synonyms.filter { it.name !in original.byName && it.ingredientId in byId }.associateBy { it.name }
+        val inherited = used.mapValues { (name, synonym) -> byId.getValue(synonym.ingredientId).allergens + original.allergensByName[name].orEmpty() }
+        return IngredientTable(
+            version, original.byName + used.mapValues { byId.getValue(it.value.ingredientId) }, original.allergensByName + inherited, byId, used, original,
+        )
+    }
+
+    fun ingredient(id: String): Ingredient? = byId[id]
+
+    /** Alérgenos que traen los sinónimos a un ingrediente de la lista, sea su nombre entero o parte de él. */
+    fun synonymAllergens(text: String): List<AllergenDoubt> =
+        (listOfNotNull(recognizedKey(text)) + matchesIn(text).map { it.key }).distinct().mapNotNull { synonyms[it] }.flatMap { synonym ->
+            byId.getValue(synonym.ingredientId).allergens.sorted().map { AllergenDoubt(it, synonym) }
+        }
+
+    /** Alérgenos que hoy se detectan en [name] y dejarían de detectarse si fuera otro nombre de [ingredient]. */
+    fun lostWith(name: String, ingredient: Ingredient): Set<Allergen> = original.allergensIn(name).map { it.allergen }.toSet() - ingredient.allergens
+
+    /** Ingredientes de la tabla con algún nombre que tenga palabras que empiecen por lo escrito. El más ajustado, primero. */
+    fun search(written: String): List<Ingredient> {
+        val wanted = wordsOf(written).map { it.key }
+        val key = wanted.joinToString(" ")
+        if (key.length < MIN_SEARCH) return emptyList()
+        return original.byName.entries.filter { (name, _) ->
+            val words = name.split(' ')
+            wanted.all { start -> words.any { it.startsWith(start) } }
+        }.sortedWith(compareBy({ it.key != key }, { !it.key.startsWith(key) }, { it.key.length }, { it.key })).map { it.value }.distinctBy { it.id }
+    }
 
     fun unrecognized(items: List<ListItem>): List<ListItem> = items.filter { recognize(it.text) == null }
 
@@ -34,8 +76,9 @@ class IngredientTable private constructor(
             while (limit < longest && start + limit < words.size && !signBetween(text, words[start + limit - 1], words[start + limit])) limit++
             val size = (limit downTo 1).firstOrNull { keyOf(words, start, it) in allergensByName }
             if (size != null) {
-                val allergens = allergensByName.getValue(keyOf(words, start, size))
-                if (allergens.isNotEmpty()) matches += AllergenMatch(allergens, words[start].range.first..words[start + size - 1].range.last)
+                val key = keyOf(words, start, size)
+                val allergens = allergensByName.getValue(key)
+                if (allergens.isNotEmpty()) matches += AllergenMatch(key, allergens, words[start].range.first..words[start + size - 1].range.last)
             }
             start += size ?: 1
         }
@@ -49,7 +92,7 @@ class IngredientTable private constructor(
 
     companion object {
         private const val SIGNS = ",;:.()[]"
-        private val PERCENTAGE = Regex("\\(?\\s*(?:(?:m[ií]n|m[aá]x)\\.?\\s*)?\\d+(?:[.,]\\d+)?\\s*%\\s*\\)?", RegexOption.IGNORE_CASE)
+        private const val MIN_SEARCH = 2
 
         /** Primera línea, `#version`; después: identificador, 1 si es el nombre principal, nombre y alérgenos. */
         fun parse(tsv: String): IngredientTable {
@@ -74,9 +117,17 @@ class IngredientTable private constructor(
             }
             Allergen.entries.forEach { allergen -> allergensByName.merge(searchKey(allergen.label), setOf(allergen)) { a, b -> a + b } }
             allergensByName.merge("frutos secos", setOf(Allergen.NUTS)) { a, b -> a + b }
-            return IngredientTable(header[1], byName, allergensByName)
+            val byId = rows.groupBy { it.id }.mapValues { (id, names) ->
+                Ingredient(id, (primary[id] ?: names.first()).name, names.flatMap { it.allergens }.toSet())
+            }
+            return IngredientTable(header[1], byName, allergensByName, byId)
         }
 
         private class Row(val id: String, val primary: Boolean, val name: String, val allergens: Set<Allergen>)
     }
 }
+
+private val PERCENTAGE = Regex("\\(?\\s*(?:(?:m[ií]n|m[aá]x)\\.?\\s*)?\\d+(?:[.,]\\d+)?\\s*%\\s*\\)?", RegexOption.IGNORE_CASE)
+
+/** Nombre de un ingrediente como se compara, sin porcentajes. */
+internal fun nameKey(text: String): String = searchKey(text.replace(PERCENTAGE, " "))

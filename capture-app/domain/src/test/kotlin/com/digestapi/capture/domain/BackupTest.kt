@@ -61,8 +61,8 @@ class BackupTest {
     private fun problem(zip: ByteArray) = assertFailsWith<BackupException> { read(zip) }.problem
 
     /** Cambia los ficheros y rehace las huellas, para que solo falle lo que se prueba. */
-    private fun changed(change: (MutableMap<String, ByteArray>) -> Unit): ByteArray {
-        val files = entries(written())
+    private fun changed(backup: Backup = this.backup, change: (MutableMap<String, ByteArray>) -> Unit): ByteArray {
+        val files = entries(written(backup))
         val before = files.mapValues { sha(it.value) }
         change(files)
         val manifest = before.entries.fold(files.getValue("manifest.json").decodeToString()) { text, (name, old) ->
@@ -72,7 +72,7 @@ class BackupTest {
         return zip(files)
     }
 
-    private fun edited(name: String, old: String, new: String) = changed { files ->
+    private fun edited(name: String, old: String, new: String, backup: Backup = this.backup) = changed(backup) { files ->
         val text = files.getValue(name).decodeToString()
         assertTrue(old in text, "No está «$old» en $text")
         files[name] = text.replaceFirst(old, new).toByteArray()
@@ -189,10 +189,43 @@ class BackupTest {
         assertEquals(BackupProblem.DAMAGED, problem(changed { it["products.json"] = text.toByteArray() }))
     }
 
+    private val soy = IngredientTable.parse("#version\tt\nen:salt\t1\tSal\t\nen:soya\t1\tSoja\tSOY")
+    private val rare = Synonym("Raro", "en:soya", at)
+    private val check = AllergenCheck(first.barcode, 2, Allergen.SOY, "raro", "Ana", at)
+    private val withSynonyms = backup.copy(synonyms = listOf(Synonym("cosa", "en:salt", at), rare), checks = listOf(check))
+
     @Test
-    fun `no pierde en silencio sinónimos que todavía no sabe guardar`() {
-        assertEquals(BackupProblem.TOO_NEW, problem(edited("synonyms.json", "\"synonyms\": []", "\"synonyms\": [{\"name\": \"x\"}]")))
-        assertEquals(BackupProblem.TOO_NEW, problem(edited("synonyms.json", "\"allergenChecks\": []", "\"allergenChecks\": [{}]")))
-        assertEquals(BackupProblem.DAMAGED, problem(edited("synonyms.json", "\"synonyms\"", "\"otros\"")))
+    fun `se recuperan los sinónimos y las revisiones de alérgenos`() {
+        assertEquals(withSynonyms, read(written(withSynonyms)))
+    }
+
+    @Test
+    fun `un nombre con sinónimo no sale entre los ingredientes nuevos`() {
+        val bytes = ByteArrayOutputStream().also { out -> BackupFormat.write(out, withSynonyms, soy) { ByteArrayInputStream(images.getValue(it.sha256)) } }
+        val news = entries(bytes.toByteArray()).getValue("new-ingredients.json").decodeToString()
+        assertTrue("otro" in news && "\"raro\"" !in news, news)
+    }
+
+    @Test
+    fun `rechaza sinónimos y revisiones que incumplen el modelo`() {
+        listOf(
+            "\"name\": \"raro\"" to "\"name\": \"rara\"",
+            "\"originalName\": \"Raro\"" to "\"originalName\": \"\"",
+            "\"originalName\": \"Raro\"" to "\"original\": \"Raro\"",
+            "\"ingredientId\": \"en:soya\"" to "\"ingredientId\": \"\"",
+            "\"createdAt\": \"2026" to "\"createdAt\": \"ayer",
+            "\"synonym\": \"raro\"" to "\"synonym\": \"otro\"",
+            "\"barcode\": \"8412345678905\"" to "\"barcode\": \"5901234123457\"",
+            "\"version\": 2" to "\"version\": 3",
+            "\"allergen\": \"SOY\"" to "\"allergen\": \"PIEDRA\"",
+            "\"reviewer\": \"Ana\"" to "\"reviewer\": \"\"",
+            "\"at\": \"2026" to "\"at\": \"ayer",
+            "\"synonyms\"" to "\"otros\"",
+        ).forEach { (old, new) ->
+            assertEquals(BackupProblem.DAMAGED, problem(edited("synonyms.json", old, new, withSynonyms)), "$old -> $new")
+        }
+        val twice = withSynonyms.copy(synonyms = withSynonyms.synonyms + Synonym("RARO", "en:salt", at))
+        assertEquals(BackupProblem.DAMAGED, problem(written(twice)))
+        assertEquals(BackupProblem.DAMAGED, problem(written(withSynonyms.copy(checks = listOf(check, check)))))
     }
 }

@@ -36,6 +36,7 @@ import com.digestapi.capture.storage.CaptureDatabase
 import com.digestapi.capture.storage.DraftStore
 import com.digestapi.capture.storage.PhotoStore
 import com.digestapi.capture.storage.ProductStore
+import com.digestapi.capture.storage.SynonymStore
 import com.digestapi.capture.ui.theme.CaptureTheme
 import java.io.File
 import java.time.Instant
@@ -73,7 +74,7 @@ class ReviewFlowTest {
         drafts = DraftStore(database)
         val photos = PhotoStore(folder)
         products = ProductStore(database, photos)
-        services = CaptureServices(drafts, products, BackupStore(database, photos), photos, null, FakeCameras(), FakeOff()) { smallTable() }
+        services = CaptureServices(drafts, products, BackupStore(database, photos), SynonymStore(database), photos, null, FakeCameras(), FakeOff()) { smallTable() }
     }
 
     @AfterTest

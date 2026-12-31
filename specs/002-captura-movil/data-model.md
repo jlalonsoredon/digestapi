@@ -1,6 +1,6 @@
 # Modelo de datos: captura en el móvil
 
-Base SQLite versión 3: la 1 solo tenía los borradores, la 2 añade productos, versiones y el alias, y la 3, la fecha de la última copia. Las fotos van en ficheros y la base guarda su nombre y su huella. Fechas en UTC.
+Base SQLite versión 4: la 1 solo tenía los borradores, la 2 añade productos, versiones y el alias, la 3, la fecha de la última copia, y la 4, los sinónimos y las revisiones de alérgenos. Las fotos van en ficheros y la base guarda su nombre y su huella. Fechas en UTC.
 
 ## Producto
 
@@ -65,12 +65,20 @@ Una sola fila con el alias de quien revisa ahora. Cada versión guarda el suyo, 
 ## Synonym
 
 `name` (clave, normalizado), `originalName`, `ingredientId` y `createdAt`. No puede coincidir con un nombre que ya esté en la
-tabla. Deshacerlo lo borra.
+tabla: si una tabla posterior ya lo trae, vale la tabla. Si su ingrediente deja de estar en la tabla, el nombre queda sin
+reconocer. Deshacerlo lo borra, con sus revisiones de alérgenos.
+
+Hereda los alérgenos de su ingrediente. También cuenta dentro de un ingrediente más largo que lo lleve entero, como los demás
+nombres. Antes de guardarlo se avisa si con él deja de proponerse algún alérgeno que ese nombre daba hasta entonces.
+
+Un borrador vuelve a la lista si ya la tenía revisada y el sinónimo cambia lo que reconoce o los alérgenos que propone.
 
 ## AllergenCheck
 
 Resultado de mirar un producto «por revisar» y confirmar que está bien: versión, alérgeno, sinónimo que lo trajo, alias y fecha.
-Con eso deja de salir.
+Con eso deja de salir. Un producto está por revisar si, en su última versión, un sinónimo trae un alérgeno que no está en
+«Contiene» y no hay revisión de ese alérgeno y ese sinónimo. Al aprobar con uno sin marcar, ya confirmado dos veces, la revisión
+se guarda a la vez que la versión.
 
 ## BackupState
 

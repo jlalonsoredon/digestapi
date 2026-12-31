@@ -3,6 +3,7 @@ package com.digestapi.capture.storage
 import androidx.test.platform.app.InstrumentationRegistry
 import com.digestapi.capture.domain.Allergen
 import com.digestapi.capture.domain.AllergenAnswer
+import com.digestapi.capture.domain.AllergenCheck
 import com.digestapi.capture.domain.BackupException
 import com.digestapi.capture.domain.BackupProblem
 import com.digestapi.capture.domain.Barcode
@@ -12,6 +13,7 @@ import com.digestapi.capture.domain.DraftPhoto
 import com.digestapi.capture.domain.IngredientTable
 import com.digestapi.capture.domain.Reason
 import com.digestapi.capture.domain.Step
+import com.digestapi.capture.domain.Synonym
 import com.digestapi.capture.domain.Version
 import com.digestapi.capture.ui.drawLabel
 import java.io.ByteArrayInputStream
@@ -49,6 +51,7 @@ class BackupStoreTest {
         val drafts = DraftStore(database)
         val products = ProductStore(database, photos)
         val backups = BackupStore(database, photos)
+        val synonyms = SynonymStore(database)
 
         fun close() {
             database.close()
@@ -119,7 +122,7 @@ class BackupStoreTest {
         val first = old.approve(bread, "Pan")
         old.approve(old.products.correct(first, Instant.EPOCH), 12_000)
         old.approve(soup, "Sopa")
-        assertEquals(Restored(2, 0), new.backups.restore(old.saved(), at))
+        assertEquals(Restored(2, 0), new.backups.restore(old.saved(), at, table))
         listOf(bread, soup).forEach {
             assertEquals(old.data(it), new.data(it))
             assertEquals(old.hashes(it), new.hashes(it))
@@ -139,7 +142,7 @@ class BackupStoreTest {
         old.approve(bread, "Pan de la copia")
         old.approve(soup, "Sopa")
         val mine = new.approve(bread, "Pan mío")
-        assertEquals(Restored(1, 1), new.backups.restore(old.saved(), at))
+        assertEquals(Restored(1, 1), new.backups.restore(old.saved(), at, table))
         assertEquals(listOf(mine), new.products.versions(bread))
         assertEquals("Sopa", new.products.versions(soup).single().name)
         assertEquals(new.products.photoFiles(), new.files())
@@ -150,9 +153,9 @@ class BackupStoreTest {
     fun recuperarDosVecesNoCambiaNada() = runBlocking {
         old.approve(bread, "Pan")
         val copy = old.saved()
-        new.backups.restore(copy, at)
+        new.backups.restore(copy, at, table)
         val before = new.products.versions(bread) to new.files()
-        assertEquals(Restored(0, 1), new.backups.restore(copy, at))
+        assertEquals(Restored(0, 1), new.backups.restore(copy, at, table))
         assertEquals(before, new.products.versions(bread) to new.files())
     }
 
@@ -164,7 +167,7 @@ class BackupStoreTest {
         val mine = new.approve(bread, "Pan mío")
         val files = new.files()
         listOf(good.copyOf(good.size / 2), "hola".toByteArray(), ByteArray(0)).forEach { bytes ->
-            assertEquals(BackupProblem.DAMAGED, assertFailsWith<BackupException> { new.backups.restore(Memory(bytes), at) }.problem)
+            assertEquals(BackupProblem.DAMAGED, assertFailsWith<BackupException> { new.backups.restore(Memory(bytes), at, table) }.problem)
         }
         assertEquals(listOf(mine), new.products.versions(bread))
         assertEquals(emptyList(), new.products.versions(soup))
@@ -179,7 +182,7 @@ class BackupStoreTest {
         var opened = 0
         val full = Phone("lleno") { if (++opened > 1) throw IOException("No queda espacio") else it.outputStream() }
         try {
-            assertFailsWith<IOException> { full.backups.restore(copy, at) }
+            assertFailsWith<IOException> { full.backups.restore(copy, at, table) }
             assertEquals(emptySet(), full.files())
             assertEquals(0, full.products.approvedCount.first())
         } finally {
@@ -227,7 +230,7 @@ class BackupStoreTest {
     fun losBorradoresNoEntran() = runBlocking {
         old.approve(bread, "Pan")
         old.draft(soup, "Sopa")
-        assertEquals(Restored(1, 0), new.backups.restore(old.saved(), at))
+        assertEquals(Restored(1, 0), new.backups.restore(old.saved(), at, table))
         assertNull(new.drafts.find(soup))
     }
 
@@ -235,7 +238,7 @@ class BackupStoreTest {
     fun trasRecuperarEnUnaAppVaciaLoRecuperadoYaTieneCopia() = runBlocking {
         old.approve(bread, "Pan")
         val copy = old.saved()
-        new.backups.restore(copy, Instant.ofEpochMilli(90_000))
+        new.backups.restore(copy, Instant.ofEpochMilli(90_000), table)
         assertEquals(at, new.backups.lastBackup.first())
     }
 
@@ -243,7 +246,7 @@ class BackupStoreTest {
     fun siHabiaProductosPropiosLaCopiaRecuperadaNoCuentaComoSuya() = runBlocking {
         old.approve(bread, "Pan")
         new.approve(soup, "Sopa")
-        new.backups.restore(old.saved(), at)
+        new.backups.restore(old.saved(), at, table)
         assertNull(new.backups.lastBackup.first())
     }
 
@@ -251,12 +254,71 @@ class BackupStoreTest {
     fun unBorradorDelMismoProductoPasaASerVersionNueva() = runBlocking {
         old.approve(bread, "Pan")
         val draft = new.draft(bread, "Pan a medias")
-        new.backups.restore(old.saved(), at)
+        new.backups.restore(old.saved(), at, table)
         val kept = checkNotNull(new.drafts.find(bread))
         assertEquals(Reason.LABEL_CHANGED to 1, kept.reason to kept.baseVersion)
         assertEquals(draft.continuing(1), kept)
         assertEquals(draft.photos to draft.text, kept.photos to kept.text)
         assertEquals(2, new.approve(kept, 60_000).number)
         assertEquals("Pan", new.products.versions(bread).first().name)
+    }
+
+    private val soy = IngredientTable.parse("#version\tt\nen:salt\t1\tSal\t\nen:soya\t1\tSoja\tSOY")
+    private val rare = Synonym("Raro", "en:soya", at)
+    private fun check(barcode: Barcode) = AllergenCheck(barcode, 1, Allergen.SOY, "raro", "Ana", at)
+
+    private suspend fun Phone.link(synonym: Synonym) = synonyms.save(synonym, soy)
+
+    @Test
+    fun recuperaLosSinonimosYSusRevisiones() = runBlocking {
+        old.approve(bread, "Pan")
+        old.approve(soup, "Sopa")
+        old.link(rare)
+        old.synonyms.confirm(listOf(check(bread)))
+        assertEquals(Restored(2, 0, synonyms = 1), new.backups.restore(old.saved(), at, soy))
+        assertEquals(listOf(rare), new.synonyms.synonyms.first())
+        assertEquals(listOf(check(bread)), new.synonyms.checks.first())
+        assertEquals(Restored(0, 2), new.backups.restore(old.saved(), at, soy))
+    }
+
+    @Test
+    fun siUnSinonimoNoCoincideValeElDelMovil() = runBlocking {
+        old.approve(bread, "Pan")
+        old.link(rare)
+        old.synonyms.confirm(listOf(check(bread)))
+        val mine = Synonym("raro", "en:salt", Instant.EPOCH)
+        new.link(mine)
+        assertEquals(Restored(1, 0, conflicts = listOf("Raro")), new.backups.restore(old.saved(), at, soy))
+        assertEquals(listOf(mine), new.synonyms.synonyms.first())
+        assertEquals(emptyList(), new.synonyms.checks.first())
+    }
+
+    @Test
+    fun siLaTablaYaLoReconoceComoOtroValeLaTabla() = runBlocking {
+        old.approve(bread, "Pan")
+        old.link(rare)
+        val table = IngredientTable.parse("#version\tt2\nen:salt\t1\tSal\t\nen:salt\t0\tRaro\t\nen:soya\t1\tSoja\tSOY")
+        assertEquals(Restored(1, 0, conflicts = listOf("Raro")), new.backups.restore(old.saved(), at, table))
+        assertEquals(emptyList(), new.synonyms.synonyms.first())
+    }
+
+    @Test
+    fun loQueYaEstabaNoRecibeRevisiones() = runBlocking {
+        old.approve(bread, "Pan")
+        old.link(rare)
+        old.synonyms.confirm(listOf(check(bread)))
+        new.approve(bread, "Pan mío")
+        assertEquals(Restored(0, 1, synonyms = 1), new.backups.restore(old.saved(), at, soy))
+        assertEquals(emptyList(), new.synonyms.checks.first())
+    }
+
+    @Test
+    fun unSinonimoRecuperadoTambienCambiaLosBorradores() = runBlocking {
+        old.approve(bread, "Pan")
+        old.link(rare)
+        val reviewed = new.draft(soup, "Sopa").confirm(Step.TEXT).confirm(Step.LIST).also { new.drafts.save(it) }
+        new.backups.restore(old.saved(), at, soy)
+        assertEquals(setOf(Step.TEXT), checkNotNull(new.drafts.find(soup)).confirmed)
+        assertEquals(reviewed.items, new.drafts.find(soup)?.items)
     }
 }

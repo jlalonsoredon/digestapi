@@ -62,6 +62,7 @@ fun ReviewScreen(
     photos: PhotoStore,
     onStep: (Step) -> Unit,
     onPhotos: () -> Unit,
+    onFind: (name: String) -> Unit,
     onClose: () -> Unit,
 ) {
     val table by model.table.collectAsStateWithLifecycle()
@@ -72,7 +73,7 @@ fun ReviewScreen(
         key(step) {
             when (step) {
                 Step.TEXT -> TextStep(draft, model, onPhotos)
-                Step.LIST -> ListStep(draft, table, model)
+                Step.LIST -> ListStep(draft, table, model, onFind)
                 Step.CONTAINS, Step.TRACES -> AllergenStep(draft, step, table, model)
                 Step.APPROVE -> ApproveStep(draft, table, model, onStep, onClose)
             }
