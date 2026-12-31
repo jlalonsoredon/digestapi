@@ -30,13 +30,9 @@ class DraftStore(database: CaptureDatabase) {
     suspend fun photoFiles(): Set<String> = dao.photoFiles().toSet()
 }
 
-private fun DraftRows.toDraft(): Draft {
-    fun answer(state: AnswerState?, place: Place) = when (state) {
-        null -> null
-        AnswerState.NONE_STATED -> AllergenAnswer.NoneStated
-        AnswerState.UNCHECKED -> AllergenAnswer.Unchecked
-        AnswerState.LISTED -> AllergenAnswer.Listed(allergens.filter { it.place == place }.map { it.allergen }.toSet())
-    }
+internal fun DraftRows.toDraft(): Draft {
+    fun answer(state: AnswerState?, place: Place) =
+        state?.toAnswer(allergens.filter { it.place == place }.map { it.allergen }.toSet())
     val confirmed = with(draft) {
         listOf(
             Step.TEXT to textConfirmed, Step.LIST to itemsConfirmed, Step.CONTAINS to containsConfirmed, Step.TRACES to tracesConfirmed,
@@ -80,11 +76,17 @@ private fun Draft.toRows(): DraftRows {
     )
 }
 
-private val AllergenAnswer.state
+internal fun AnswerState.toAnswer(listed: Set<Allergen>) = when (this) {
+    AnswerState.NONE_STATED -> AllergenAnswer.NoneStated
+    AnswerState.UNCHECKED -> AllergenAnswer.Unchecked
+    AnswerState.LISTED -> AllergenAnswer.Listed(listed)
+}
+
+internal val AllergenAnswer.state
     get() = when (this) {
         is AllergenAnswer.Listed -> AnswerState.LISTED
         AllergenAnswer.NoneStated -> AnswerState.NONE_STATED
         AllergenAnswer.Unchecked -> AnswerState.UNCHECKED
     }
 
-private val AllergenAnswer?.allergens: Set<Allergen> get() = (this as? AllergenAnswer.Listed)?.allergens.orEmpty()
+internal val AllergenAnswer?.allergens: Set<Allergen> get() = (this as? AllergenAnswer.Listed)?.allergens.orEmpty()

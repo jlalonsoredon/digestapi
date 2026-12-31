@@ -56,23 +56,23 @@ son las de `data-model.md`. Cada prueba se ejecuta y se ve fallar antes de escri
 
 **Prueba independiente**: de un borrador leído a un producto aprobado con lo confirmado.
 
-- [ ] T023 [P] [H2] Pruebas de unir, separar y cambiar de nivel sin tocar las palabras en `DT/ListEditingTest.kt` (criterios 4 y 5)
-- [ ] T024 [H2] Corrección de la lista en `D/ListEditing.kt`
-- [ ] T025 [P] [H2] Pruebas de propuesta de alérgenos, motivos, trazas, los tres estados y avisos (RF-011 a RF-014) en
+- [x] T023 [P] [H2] Pruebas de unir, separar y cambiar de nivel sin tocar las palabras en `DT/ListEditingTest.kt` (criterios 4 y 5)
+- [x] T024 [H2] Corrección de la lista en `D/ListEditing.kt`
+- [x] T025 [P] [H2] Pruebas de propuesta de alérgenos, motivos, trazas, los tres estados y avisos (RF-011 a RF-014) en
   `DT/AllergenProposalTest.kt`
-- [ ] T026 [H2] Propuesta en `D/AllergenProposal.kt`, según `data-model.md`, `Draft.containsState`, `Draft.tracesState` y
+- [x] T026 [H2] Propuesta en `D/AllergenProposal.kt`, según `data-model.md`, `Draft.containsState`, `Draft.tracesState` y
   `VersionAllergen.place`
-- [ ] T027 [H2] Comprobar CE-004 con los 20 textos correctos de `datos/prueba-lectura/`, sin subir nada, en
+- [x] T027 [H2] Comprobar CE-004 con los 20 textos correctos de `datos/prueba-lectura/`, sin subir nada, en
   `DT/RealLabelsTest.kt`, que se omite si faltan los datos
-- [ ] T028 [P] [H2] Pruebas de las condiciones para aprobar y de que una versión no se modifica (RF-015 y RF-016) en
+- [x] T028 [P] [H2] Pruebas de las condiciones para aprobar y de que una versión no se modifica (RF-015 y RF-016) en
   `DT/ApprovalTest.kt`
-- [ ] T029 [H2] Aprobación y versiones en `D/Approval.kt` y `D/Version.kt`, según `data-model.md`, `Version.number`, `Version.name`,
+- [x] T029 [H2] Aprobación y versiones en `D/Approval.kt` y `D/Version.kt`, según `data-model.md`, `Version.number`, `Version.name`,
   `Version.text`, `Version.reason`, `Version.reviewer`, `Version.approvedAt`, `Version.tableVersion`, `Version.containsState`,
   `Version.tracesState` y `VersionPhoto.position`
-- [ ] T030 [P] [H2] Pruebas de aprobar en una sola operación, también cortada a la mitad, en `AI/storage/ApprovalStoreTest.kt`
-- [ ] T031 [H2] Productos y versiones en `A/storage/ProductStore.kt`
-- [ ] T032 [H2] Pruebas de los cinco pasos (criterios 1 a 13) en `AI/ui/ReviewFlowTest.kt`
-- [ ] T033 [H2] Pantallas de revisión y alias en `A/ui/review/`
+- [x] T030 [P] [H2] Pruebas de aprobar en una sola operación, también cortada a la mitad, en `AI/storage/ApprovalStoreTest.kt`
+- [x] T031 [H2] Productos y versiones en `A/storage/ProductStore.kt`
+- [x] T032 [H2] Pruebas de los cinco pasos (criterios 1 a 13) en `AI/ui/ReviewFlowTest.kt`
+- [x] T033 [H2] Pantallas de revisión y alias en `A/ui/review/`
 
 ## Fase 5: Historia 3 - Evitar trabajo repetido (P2)
 
@@ -121,7 +121,8 @@ son las de `data-model.md`. Cada prueba se ejecuta y se ve fallar antes de escri
 ## Fase 9: Cierre
 
 - [ ] T053 Recorridos de `specs/002-captura-movil/quickstart.md` en el emulador, con capturas en claro, oscuro y letra al 200 %
-- [ ] T054 Adaptador del lector elegido en `A/reading/`, cuando termine `specs/001-prueba-lectura/`
+- [ ] T054 Adaptador del lector elegido en `A/reading/`, cuando termine `specs/001-prueba-lectura/`. Si da la posición de las
+  palabras, guardarla y subrayar los alérgenos también sobre la foto (RF-014); hasta entonces se subrayan en el texto
 - [ ] T055 En el móvil, con permiso del usuario: cámara, aviso de foto borrosa, CE-001 y CE-002
 - [ ] T056 Actualizar `docs/MEMORIA.md` y `CLAUDE.md`
 

@@ -20,6 +20,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
+    // Las pruebas de migración crean las bases antiguas con su esquema guardado.
+    sourceSets.getByName("androidTest").assets.directories.add("$projectDir/schemas")
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

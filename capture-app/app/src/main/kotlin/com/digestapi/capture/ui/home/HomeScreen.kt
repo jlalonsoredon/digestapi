@@ -36,6 +36,7 @@ import com.digestapi.capture.domain.Barcode
 import com.digestapi.capture.domain.Draft
 import com.digestapi.capture.storage.PhotoStore
 import com.digestapi.capture.ui.components.Badge
+import com.digestapi.capture.ui.components.Hint
 import com.digestapi.capture.ui.components.LabelImage
 import com.digestapi.capture.ui.components.MainButton
 import com.digestapi.capture.ui.theme.LocalPalette
@@ -46,7 +47,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-fun HomeScreen(drafts: List<Draft>?, photos: PhotoStore, onScan: () -> Unit, onOpen: (Barcode) -> Unit) {
+fun HomeScreen(drafts: List<Draft>?, approved: Int, photos: PhotoStore, onScan: () -> Unit, onOpen: (Barcode) -> Unit) {
     Box(Modifier.fillMaxSize()) {
         // Nulo solo mientras se leen: no se dice que no hay nada antes de saberlo.
         if (drafts != null) {
@@ -58,6 +59,9 @@ fun HomeScreen(drafts: List<Draft>?, photos: PhotoStore, onScan: () -> Unit, onO
                 item { Heading(drafts.size) }
                 drafts.firstOrNull()?.let { item(it.barcode.value) { FirstDraft(it, photos) { onOpen(it.barcode) } } }
                 items(drafts.drop(1), { it.barcode.value }) { draft -> OtherDraft(draft, photos) { onOpen(draft.barcode) } }
+                if (approved > 0) {
+                    item { Hint(R.drawable.ic_check, pluralStringResource(R.plurals.home_approved, approved, approved), Modifier.padding(4.dp)) }
+                }
             }
         }
         MainButton(

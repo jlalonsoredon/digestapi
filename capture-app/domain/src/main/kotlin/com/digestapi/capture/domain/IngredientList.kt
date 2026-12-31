@@ -1,7 +1,19 @@
 package com.digestapi.capture.domain
 
 /** Ingrediente con las palabras de la etiqueta. Nivel 0 para los principales. */
-data class ListItem(val text: String, val level: Int)
+data class ListItem(val text: String, val level: Int) {
+    private val percentage get() = PERCENTAGE.find(text)?.takeIf { it.range.first > 0 }
+
+    /** Lo escrito sin el porcentaje del final. */
+    val name get() = percentage?.let { text.substring(0, it.range.first) } ?: text
+
+    /** Porcentaje del final, si lo hay. */
+    val quantity get() = percentage?.groupValues?.get(1)
+
+    private companion object {
+        val PERCENTAGE = Regex("\\s*\\(?\\s*((?:(?:m[ií]n|m[aá]x)\\.?\\s*)?\\d+(?:[.,]\\d+)?\\s*%)\\s*\\)?$", RegexOption.IGNORE_CASE)
+    }
+}
 
 object IngredientList {
     private val HEADING = Regex("(?:^|(?<=\\n))\\s*ingredientes\\b\\s*:?", RegexOption.IGNORE_CASE)

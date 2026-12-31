@@ -77,3 +77,11 @@ Consultado el 2026-12-31. Lo que no está probado se marca como tal.
 ## I9. Versiones comprobadas en los repositorios oficiales
 
 CameraX 1.7.0, Room 3.0.3, ML Kit (códigos de barras) 17.3.0, KSP 2.3.16 y Kotlin Serialization 1.13.0. El resto, como en la prueba de lectura.
+
+## I10. Teclado sin correcciones
+
+- **Decisión**: el texto de la etiqueta, el nombre y la marca se escriben en campos marcados como «contraseña visible» y sin
+  sugerencias.
+- **Motivo**: el teclado de Google cambió «extracto» por «extractor» en el emulador, aunque el campo pedía no corregir ni sugerir.
+  El texto tiene que ser literal. Comprobado el 2026-12-31: con esta marca ya no cambia nada. Falta mirarlo con el teclado del
+  móvil.

@@ -5,6 +5,9 @@ data class Ingredient(val id: String, val name: String, val allergens: Set<Aller
 /** Alérgeno detectado y palabras de la etiqueta que lo motivan. */
 data class AllergenHit(val allergen: Allergen, val words: String)
 
+/** Nombre con alérgenos y su lugar en el texto. */
+internal data class AllergenMatch(val allergens: Set<Allergen>, val range: IntRange)
+
 /** Tabla de ingredientes con todos sus nombres. Nunca enlaza por parecido. */
 class IngredientTable private constructor(
     val version: String,
@@ -15,22 +18,28 @@ class IngredientTable private constructor(
 
     fun recognize(text: String): Ingredient? = byName[searchKey(text)] ?: byName[searchKey(text.replace(PERCENTAGE, " "))]
 
+    fun unrecognized(items: List<ListItem>): List<ListItem> = items.filter { recognize(it.text) == null }
+
+    fun allergensIn(text: String): List<AllergenHit> = matchesIn(text).flatMap { match ->
+        match.allergens.sorted().map { AllergenHit(it, text.substring(match.range)) }
+    }.distinct()
+
     /** En cada posición vale el nombre más largo, sin pasar por encima de un signo. */
-    fun allergensIn(text: String): List<AllergenHit> {
+    internal fun matchesIn(text: String): List<AllergenMatch> {
         val words = wordsOf(text)
-        val hits = linkedSetOf<AllergenHit>()
+        val matches = mutableListOf<AllergenMatch>()
         var start = 0
         while (start < words.size) {
             var limit = 1
             while (limit < longest && start + limit < words.size && !signBetween(text, words[start + limit - 1], words[start + limit])) limit++
             val size = (limit downTo 1).firstOrNull { keyOf(words, start, it) in allergensByName }
             if (size != null) {
-                val written = text.substring(words[start].range.first, words[start + size - 1].range.last + 1)
-                allergensByName.getValue(keyOf(words, start, size)).sorted().forEach { hits += AllergenHit(it, written) }
+                val allergens = allergensByName.getValue(keyOf(words, start, size))
+                if (allergens.isNotEmpty()) matches += AllergenMatch(allergens, words[start].range.first..words[start + size - 1].range.last)
             }
             start += size ?: 1
         }
-        return hits.toList()
+        return matches
     }
 
     private fun keyOf(words: List<Word>, start: Int, size: Int) = words.subList(start, start + size).joinToString(" ") { it.key }

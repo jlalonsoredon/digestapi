@@ -19,23 +19,37 @@ import com.digestapi.capture.ui.capture.TakePhotoScreen
 import com.digestapi.capture.ui.capture.TypeCodeScreen
 import com.digestapi.capture.ui.components.Question
 import com.digestapi.capture.ui.home.HomeScreen
+import com.digestapi.capture.ui.review.ReviewScreen
 import com.digestapi.capture.ui.theme.LocalPalette
 
 @Composable
 fun CaptureApp(model: CaptureViewModel, services: CaptureServices) {
     val screen by model.screen.collectAsStateWithLifecycle()
     val drafts by model.pending.collectAsStateWithLifecycle()
+    val approved by model.approvedCount.collectAsStateWithLifecycle()
+    val alreadyApproved by model.alreadyApproved.collectAsStateWithLifecycle()
     val saveFailed by model.saveFailed.collectAsStateWithLifecycle()
     BackHandler(enabled = screen != Screen.Home, onBack = model::back)
     Box(Modifier.fillMaxSize().background(LocalPalette.current.background).safeDrawingPadding()) {
         when (val shown = screen) {
-            Screen.Home -> HomeScreen(drafts, services.photos, model::openScan, model::openPhotos)
+            Screen.Home -> HomeScreen(drafts, approved, services.photos, model::openScan, model::openReview)
             is Screen.Scan -> ScanScreen(shown.problem, services.cameras, model::scanned, model::openTyping, model::back)
             is Screen.TypeCode -> TypeCodeScreen(shown.problem, model::typed, model::back)
             is Screen.TakePhoto -> TakePhotoScreen(shown.target, services.cameras, model::shoot, model::taken, model::back)
             is Screen.Crop -> CropScreen(
                 shown, services.photos, model::moveCrop, model::measure, model::repeatPhoto, model::saveCrop, model::back,
             )
+            is Screen.Review -> drafts?.find { it.barcode == shown.barcode }?.let { draft ->
+                ReviewScreen(
+                    draft,
+                    shown.step ?: draft.step,
+                    model.review,
+                    services.photos,
+                    onStep = { model.openStep(draft.barcode, it) },
+                    onPhotos = { model.openPhotos(draft.barcode) },
+                    onClose = model::back,
+                )
+            }
             is Screen.Photos -> drafts?.find { it.barcode == shown.barcode }?.let { draft ->
                 PhotosScreen(
                     draft,
@@ -47,6 +61,16 @@ fun CaptureApp(model: CaptureViewModel, services: CaptureServices) {
                 )
             }
         }
+    }
+    if (alreadyApproved) {
+        Question(
+            stringResource(R.string.already_approved),
+            stringResource(R.string.already_approved_detail),
+            stringResource(R.string.close),
+            onYes = model::dismissApproved,
+            onNo = null,
+            onDismiss = model::dismissApproved,
+        )
     }
     if (saveFailed) {
         Question(

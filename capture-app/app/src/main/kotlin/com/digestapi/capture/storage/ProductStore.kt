@@ -1,0 +1,89 @@
+package com.digestapi.capture.storage
+
+import com.digestapi.capture.domain.Approval
+import com.digestapi.capture.domain.Barcode
+import com.digestapi.capture.domain.Draft
+import com.digestapi.capture.domain.ListItem
+import com.digestapi.capture.domain.Version
+import com.digestapi.capture.domain.VersionPhoto
+import java.time.Instant
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
+
+class ProductStore(database: CaptureDatabase, private val photos: PhotoStore) {
+    private val dao = database.products()
+
+    /** Productos aprobados, sin contar los retirados. */
+    val approvedCount: Flow<Int> = dao.approvedCount()
+
+    /** Nulo hasta que se escribe la primera vez. */
+    val reviewer: Flow<String?> = dao.reviewer()
+
+    suspend fun rename(alias: String) {
+        require(alias.isNotBlank()) { "Falta el alias" }
+        dao.rename(ReviewerRow(1, alias.trim()))
+    }
+
+    suspend fun versions(barcode: Barcode): List<Version> = dao.versions(barcode.value).map { it.toVersion() }
+
+    suspend fun isApproved(barcode: Barcode): Boolean = dao.lastNumber(barcode.value) != null
+
+    suspend fun photoFiles(): Set<String> = dao.photoFiles().toSet()
+
+    /**
+     * Aprueba [draft] si sigue siendo lo guardado. Primero se guardan los recortes, luego cambia la base de una vez y al final se
+     * borran las fotos enteras: un corte en cualquier punto solo deja ficheros sin usar, que se limpian al abrir la app.
+     */
+    suspend fun approve(draft: Draft, reviewer: String, at: Instant, tableVersion: String): Version =
+        withContext(Dispatchers.IO + NonCancellable) {
+            check(Approval.missing(draft).isEmpty()) { "Faltan datos para aprobar" }
+            val crops = mutableListOf<VersionPhoto>()
+            var approved: Version? = null
+            try {
+                draft.photos.forEach { photo -> crops += photos.saveCrop(photo.file, photo.crop).let { VersionPhoto(it.file, it.sha256) } }
+                dao.approve(draft.barcode.value) { saved, last ->
+                    check(saved?.toDraft() == draft) { "El borrador ha cambiado" }
+                    Approval.approve(draft, crops, last, reviewer, at, tableVersion).also { approved = it }.toRows()
+                }
+            } catch (@Suppress("TooGenericExceptionCaught") failure: Throwable) {
+                crops.forEach { photos.delete(it.file) }
+                throw failure
+            }
+            draft.photos.forEach { photos.delete(it.file) }
+            checkNotNull(approved)
+        }
+}
+
+private fun Version.toRows(): VersionRows {
+    val code = barcode.value
+    return VersionRows(
+        VersionRow(
+            code, number, name, brand, text, reason, reviewer, approvedAt.toEpochMilli(), tableVersion, contains.state, traces.state,
+        ),
+        items.mapIndexed { index, item -> VersionItemRow(code, number, index + 1, item.level, item.text) },
+        contains.allergens.map { VersionAllergenRow(code, number, Place.CONTAINS, it) } +
+            traces.allergens.map { VersionAllergenRow(code, number, Place.TRACES, it) },
+        photos.mapIndexed { index, photo -> VersionPhotoRow(code, number, index + 1, photo.file, photo.sha256) },
+    )
+}
+
+private fun VersionRows.toVersion(): Version {
+    fun answer(state: AnswerState, place: Place) = state.toAnswer(allergens.filter { it.place == place }.map { it.allergen }.toSet())
+    return Version(
+        barcode = Barcode.restore(version.barcode),
+        number = version.number,
+        name = version.name,
+        brand = version.brand,
+        text = version.text,
+        items = items.sortedBy { it.position }.map { ListItem(it.text, it.level) },
+        contains = answer(version.containsState, Place.CONTAINS),
+        traces = answer(version.tracesState, Place.TRACES),
+        photos = photos.sortedBy { it.position }.map { VersionPhoto(it.file, it.sha256) },
+        reason = version.reason,
+        reviewer = version.reviewer,
+        approvedAt = Instant.ofEpochMilli(version.approvedAt),
+        tableVersion = version.tableVersion,
+    )
+}

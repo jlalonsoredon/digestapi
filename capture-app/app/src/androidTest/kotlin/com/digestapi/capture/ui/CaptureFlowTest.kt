@@ -1,14 +1,5 @@
 package com.digestapi.capture.ui
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import androidx.compose.foundation.layout.Box
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
@@ -24,15 +15,12 @@ import androidx.compose.ui.test.swipe
 import androidx.compose.ui.geometry.Offset
 import androidx.test.platform.app.InstrumentationRegistry
 import com.digestapi.capture.CaptureServices
-import com.digestapi.capture.camera.CameraPermission
-import com.digestapi.capture.camera.Cameras
 import com.digestapi.capture.domain.Barcode
 import com.digestapi.capture.domain.CropArea
 import com.digestapi.capture.domain.Draft
 import com.digestapi.capture.domain.DraftPhoto
 import com.digestapi.capture.domain.OffStatus
 import com.digestapi.capture.domain.ReadState
-import com.digestapi.capture.domain.Sharpness
 import com.digestapi.capture.reading.LabelPhoto
 import com.digestapi.capture.reading.LabelReader
 import com.digestapi.capture.reading.LabelReading
@@ -41,6 +29,7 @@ import com.digestapi.capture.reading.ReadWord
 import com.digestapi.capture.storage.CaptureDatabase
 import com.digestapi.capture.storage.DraftStore
 import com.digestapi.capture.storage.PhotoStore
+import com.digestapi.capture.storage.ProductStore
 import com.digestapi.capture.ui.theme.CaptureTheme
 import java.io.File
 import java.io.IOException
@@ -68,6 +57,7 @@ class CaptureFlowTest {
     private lateinit var drafts: DraftStore
     private lateinit var cameras: FakeCameras
     private var reader: LabelReader? = null
+    private var running: CaptureViewModel? = null
 
     @BeforeTest
     fun open() {
@@ -80,14 +70,16 @@ class CaptureFlowTest {
 
     @AfterTest
     fun close() {
+        running?.stop()
         database.close()
         context.deleteDatabase("flujo.db")
     }
 
     private fun start() {
-        val services = CaptureServices(drafts, PhotoStore(folder), reader, cameras)
-        val model = CaptureViewModel(services)
-        compose.setContent { CaptureTheme { CaptureApp(model, services) } }
+        val photos = PhotoStore(folder)
+        val services = CaptureServices(drafts, ProductStore(database, photos), photos, reader, cameras) { smallTable() }
+        val model = CaptureViewModel(services).also { running = it }
+        compose.setContent { WithoutKeyboard { CaptureTheme { CaptureApp(model, services) } } }
     }
 
     private fun waitFor(text: String) = compose.waitUntilAtLeastOneExists(hasText(text, substring = true), 5_000)
@@ -112,6 +104,11 @@ class CaptureFlowTest {
         waitFor("Fotografía los ingredientes")
         compose.onNodeWithContentDescription("Hacer la foto").performClick()
         waitFor("Ajusta el recorte")
+    }
+
+    private fun openPhotos() {
+        press("Revisar")
+        press("Fotos")
     }
 
     private fun saved(): Draft = runBlocking { drafts.drafts.first().single() }
@@ -239,7 +236,7 @@ class CaptureFlowTest {
     fun conCuatroFotosNoSeOfreceOtra() {
         existing(photos = 3)
         start()
-        press("Revisar")
+        openPhotos()
         waitFor("3 de 4 fotos")
         press("Añadir foto")
         shoot()
@@ -255,6 +252,7 @@ class CaptureFlowTest {
         start()
         waitFor("Tienes 1 producto")
         scan(CODE)
+        press("Fotos")
         waitFor("1 de 4 fotos")
         waitFor("Sin comprobar en Open Food Facts")
         assertEquals(1, runBlocking { drafts.drafts.first().size })
@@ -264,7 +262,7 @@ class CaptureFlowTest {
     fun quitarUnaFotoLaBorra() {
         existing(photos = 2)
         start()
-        press("Revisar")
+        openPhotos()
         waitFor("2 de 4 fotos")
         compose.onNodeWithContentDescription("Quitar la foto 1").performScrollTo().performClick()
         press("Quitar")
@@ -277,7 +275,7 @@ class CaptureFlowTest {
     fun avisaAntesDeCambiarLasFotosSiElTextoSeCorrigio() {
         existing { it.editText("sal corregida") }
         start()
-        press("Revisar")
+        openPhotos()
         press("Añadir foto")
         waitFor("Has corregido el texto a mano")
         press("Cancelar")
@@ -312,55 +310,4 @@ class CaptureFlowTest {
         assertTrue(folder.list().orEmpty().isEmpty())
         assertTrue(compose.onAllNodesWithText("Ajusta el recorte").fetchSemanticsNodes().isEmpty())
     }
-
-    private class FakeCameras : Cameras {
-        var scanned: (String, Boolean) -> Unit = { _, _ -> }
-        var blurry = false
-        var granted = true
-        var asked = 0
-        var failure: Exception? = null
-
-        @Composable
-        override fun permission() = CameraPermission(granted) { asked++ }
-
-        @Composable
-        override fun Scanner(light: Boolean, onCode: (String, Boolean) -> Unit, modifier: Modifier) {
-            SideEffect { scanned = onCode }
-            Box(modifier)
-        }
-
-        @Composable
-        override fun PhotoTaker(
-            light: Boolean,
-            target: File?,
-            onSharpness: (Sharpness) -> Unit,
-            onTaken: (Result<File>) -> Unit,
-            modifier: Modifier,
-        ) {
-            LaunchedEffect(target) {
-                if (target == null) return@LaunchedEffect
-                val problem = failure
-                if (problem == null) drawLabel(target, blurry) else target.writeText("a medias")
-                onTaken(if (problem == null) Result.success(target) else Result.failure(problem))
-            }
-            Box(modifier)
-        }
-    }
-}
-
-/** Etiqueta inventada, nítida o borrosa. */
-private fun drawLabel(file: File, blurry: Boolean = false) {
-    val scale = if (blurry) 10 else 1
-    val image = Bitmap.createBitmap(1200 / scale, 1600 / scale, Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(image).apply {
-        drawColor(Color.rgb(230, 217, 192))
-        scale(1f / scale, 1f / scale)
-    }
-    val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(30, 30, 30)
-        textSize = 46f
-    }
-    repeat(24) { canvas.drawText("INGREDIENTES: harina de TRIGO (62 %), azúcar, sal", 40f, 90f + it * 62, ink) }
-    val full = if (blurry) Bitmap.createScaledBitmap(image, 1200, 1600, true) else image
-    file.outputStream().use { full.compress(Bitmap.CompressFormat.JPEG, 95, it) }
 }

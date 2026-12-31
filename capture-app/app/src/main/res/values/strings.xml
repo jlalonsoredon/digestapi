@@ -7,6 +7,11 @@
         <item quantity="many">Tienes %d productos por revisar</item>
         <item quantity="other">Tienes %d productos por revisar</item>
     </plurals>
+    <plurals name="home_approved">
+        <item quantity="one">%d aprobado, pendiente de enviar</item>
+        <item quantity="many">%d aprobados, pendientes de enviar</item>
+        <item quantity="other">%d aprobados, pendientes de enviar</item>
+    </plurals>
     <string name="scan">Escanear</string>
     <string name="review">Revisar</string>
     <string name="unnamed">Sin nombre</string>
@@ -82,6 +87,108 @@
     <string name="off_unchecked">Sin comprobar en Open Food Facts</string>
     <string name="off_absent">Open Food Facts no tiene sus ingredientes</string>
     <string name="off_present">Open Food Facts ya tiene sus ingredientes</string>
+
+    <string name="already_approved">Este producto ya está aprobado en este móvil.</string>
+    <string name="already_approved_detail">Todavía no se puede hacer otra versión. Lo aprobado sigue igual.</string>
+
+    <string name="step_text">Texto</string>
+    <string name="step_list">Lista</string>
+    <string name="step_contains">Contiene</string>
+    <string name="step_traces">Trazas</string>
+    <string name="step_approve">Aprobar</string>
+    <string name="step_done">Hecho</string>
+    <string name="photos_open">Fotos</string>
+    <string name="photo_enlarge">Ampliar la foto</string>
+    <string name="zoom_in">Acercar</string>
+    <string name="zoom_out">Alejar</string>
+    <string name="photo_of">Foto %1$d de %2$d</string>
+
+    <string name="text_name">Nombre</string>
+    <string name="text_brand">Marca (opcional)</string>
+    <string name="text_label">Texto, tal como está en la etiqueta</string>
+    <string name="text_missing">No hay texto leído.</string>
+    <string name="text_missing_detail">Escríbelo mirando la foto, con los alérgenos y las trazas.</string>
+    <string name="text_confirm">Coincide con la foto</string>
+    <string name="list_change_title">Has corregido la lista a mano</string>
+    <string name="list_change_detail">Si cambias el texto, la lista se hará de nuevo y perderás esos arreglos. Tendrás que revisar otra vez Lista, Contiene y Trazas.</string>
+
+    <plurals name="list_count">
+        <item quantity="one">%d ingrediente</item>
+        <item quantity="many">%d ingredientes</item>
+        <item quantity="other">%d ingredientes</item>
+    </plurals>
+    <string name="list_fix">Corregir</string>
+    <string name="list_fix_done">Hecho</string>
+    <string name="list_fix_hint">Toca un ingrediente para corregirlo. El texto de la etiqueta no cambia.</string>
+    <string name="list_unrecognized">Sin reconocer</string>
+    <string name="list_level">Dentro de otro, nivel %d</string>
+    <string name="list_join">Unir con el siguiente</string>
+    <string name="list_split">Separar</string>
+    <string name="list_split_title">¿Por dónde se separa?</string>
+    <string name="list_split_option">%1$s | %2$s</string>
+    <string name="list_indent">Meter dentro del anterior</string>
+    <string name="list_outdent">Sacar un nivel</string>
+    <string name="list_confirm">La lista es correcta</string>
+    <string name="loading">Cargando la tabla de ingredientes…</string>
+
+    <string name="contains_title">¿Qué contiene?</string>
+    <string name="contains_confirm">Confirmar lo que contiene</string>
+    <string name="traces_title">¿Qué trazas indica?</string>
+    <string name="traces_confirm">Confirmar las trazas</string>
+    <string name="found_reason">%1$s · %2$s</string>
+    <string name="found_quote">«%s»</string>
+    <string name="found_unmarked">Sin marcar</string>
+    <string name="found_hint">Lo marcado lo propone la app. Mira la foto.</string>
+    <string name="found_nothing">La app no ha detectado ninguno. Mira la foto y elige.</string>
+    <string name="answer_none">No indica ninguno</string>
+    <string name="answer_unchecked">Sin comprobar</string>
+    <plurals name="unrecognized_notice">
+        <item quantity="one">Hay %d ingrediente sin reconocer.</item>
+        <item quantity="many">Hay %d ingredientes sin reconocer.</item>
+        <item quantity="other">Hay %d ingredientes sin reconocer.</item>
+    </plurals>
+    <plurals name="unrecognized_notice_detail">
+        <item quantity="one">Mira si es un alérgeno: %s.</item>
+        <item quantity="many">Mira si alguno es un alérgeno: %s.</item>
+        <item quantity="other">Mira si alguno es un alérgeno: %s.</item>
+    </plurals>
+    <plurals name="unmarked_title">
+        <item quantity="one">%s está en la etiqueta y no lo has marcado</item>
+        <item quantity="many">%s están en la etiqueta y no los has marcado</item>
+        <item quantity="other">%s están en la etiqueta y no los has marcado</item>
+    </plurals>
+    <string name="unmarked_detail">Compruébalo en la foto. Un alérgeno que falta puede ser un riesgo.</string>
+    <string name="unmarked_yes">Confirmar así</string>
+
+    <string name="approve_code">%1$s · %2$s</string>
+    <string name="approve_no_brand">sin marca</string>
+    <string name="approve_ingredients">Ingredientes</string>
+    <plurals name="approve_unrecognized">
+        <item quantity="one">%1$d, con %2$d sin reconocer</item>
+        <item quantity="many">%1$d, con %2$d sin reconocer</item>
+        <item quantity="other">%1$d, con %2$d sin reconocer</item>
+    </plurals>
+    <string name="approve_unanswered">Sin elegir</string>
+    <string name="approve_change">Cambiar: %s</string>
+    <string name="approve_reviewer">Revisa</string>
+    <string name="approve_first">Primera versión.</string>
+    <string name="approve_label_changed">Versión nueva: ha cambiado la etiqueta.</string>
+    <string name="approve_error_fixed">Versión nueva: corrige un error.</string>
+    <string name="approve_detail">Confirmado por ti. Al aprobar queda pendiente de enviar y se borra la foto entera; el recorte se conserva.</string>
+    <string name="approve_missing">Falta para aprobar:</string>
+    <string name="missing_name">el nombre</string>
+    <string name="missing_text">el texto</string>
+    <string name="missing_list">la lista</string>
+    <string name="missing_contains">lo que contiene</string>
+    <string name="missing_traces">las trazas</string>
+    <string name="list_and">%1$s y %2$s</string>
+    <string name="approve_yes">Aprobar</string>
+    <string name="approve_later">Dejarlo como borrador</string>
+    <string name="alias_title">¿Quién lo revisa?</string>
+    <string name="alias_detail">Se guarda con cada producto que apruebes. Puede ser un alias.</string>
+    <string name="alias">Alias</string>
+    <string name="alias_approve">Guardar y aprobar</string>
+    <string name="alias_save">Guardar</string>
 
     <string name="save_failed">No se ha podido guardar.</string>
     <string name="save_failed_detail">Puede que no quede espacio en el móvil. Libera algo y prueba otra vez.</string>

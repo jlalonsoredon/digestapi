@@ -12,7 +12,9 @@ import com.digestapi.capture.domain.Draft
 import com.digestapi.capture.domain.DraftPhoto
 import com.digestapi.capture.domain.ReadState
 import com.digestapi.capture.domain.Sharpness
+import com.digestapi.capture.domain.Step
 import com.digestapi.capture.reading.textOf
+import com.digestapi.capture.ui.review.ReviewModel
 import java.io.File
 import java.io.IOException
 import java.time.Instant
@@ -49,6 +51,9 @@ sealed interface Screen {
     ) : Screen
 
     data class Photos(val barcode: Barcode) : Screen
+
+    /** [step] es el paso que se ha elegido ver. Si es nulo, el primero sin hacer. */
+    data class Review(val barcode: Barcode, val step: Step? = null) : Screen
 }
 
 class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
@@ -66,14 +71,28 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
     /** Nulo hasta que se leen. */
     val pending: StateFlow<List<Draft>?> = drafts.drafts.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    private val approvedAlready = MutableStateFlow(false)
+
+    /** Se ha escaneado un producto aprobado: hasta que se puedan hacer versiones nuevas, solo se dice. */
+    val alreadyApproved = approvedAlready.asStateFlow()
+
+    val approvedCount: StateFlow<Int> = services.products.approvedCount.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
     private var measuring: Job? = null
 
     /** Antes de la primera foto hay que limpiar las que dejó una captura cortada; si no, se borraría la nueva. */
     private val cleaning = viewModelScope.launch(Dispatchers.IO) {
-        photos.removeUnused(drafts.photoFiles())
+        photos.removeUnused(drafts.photoFiles() + services.products.photoFiles())
         drafts.drafts.first().forEach(::readPending)
     }
 
+    val review = ReviewModel(services, viewModelScope, cleaning, { storing(it) }) { barcode, screen ->
+        current.update { if (it is Screen.Review && it.barcode == barcode) screen else it }
+    }
+
+    fun openReview(barcode: Barcode) = current.update { Screen.Review(barcode) }
+    fun openStep(barcode: Barcode, step: Step) = current.update { Screen.Review(barcode, step) }
+    fun dismissApproved() = approvedAlready.update { false }
     fun openScan() = current.update { Screen.Scan() }
     fun openTyping() = current.update { Screen.TypeCode() }
     fun openPhotos(barcode: Barcode) = current.update { Screen.Photos(barcode) }
@@ -93,9 +112,12 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
             return
         }
         viewModelScope.launch {
-            val known = drafts.find(result.barcode) != null
-            val next = if (known) Screen.Photos(result.barcode) else Screen.TakePhoto(result.barcode, fromDraft = false)
-            current.compareAndSet(from, next)
+            val next = when {
+                drafts.find(result.barcode) != null -> Screen.Review(result.barcode)
+                services.products.isApproved(result.barcode) -> Screen.Home
+                else -> Screen.TakePhoto(result.barcode, fromDraft = false)
+            }
+            if (current.compareAndSet(from, next) && next == Screen.Home) approvedAlready.value = true
         }
     }
 
@@ -190,6 +212,7 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
         }
         current.value = when (from) {
             is Screen.TypeCode -> Screen.Scan()
+            is Screen.Photos -> Screen.Review(from.barcode)
             is Screen.TakePhoto -> if (from.fromDraft) Screen.Photos(from.barcode) else Screen.Home
             is Screen.Crop -> if (from.fromDraft) Screen.Photos(from.barcode) else Screen.Home
             else -> Screen.Home

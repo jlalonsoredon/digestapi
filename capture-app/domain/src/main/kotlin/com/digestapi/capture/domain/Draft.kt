@@ -109,9 +109,10 @@ data class Draft internal constructor(
 
     fun editItems(items: List<ListItem>): Draft = copy(items = items, itemsEdited = true).listChanged()
 
-    fun answerContains(answer: AllergenAnswer) = copy(contains = answer, confirmed = confirmed - Step.CONTAINS)
+    /** Nulo para dejarlo sin elegir. */
+    fun answerContains(answer: AllergenAnswer?) = copy(contains = answer, confirmed = confirmed - Step.CONTAINS)
 
-    fun answerTraces(answer: AllergenAnswer) = copy(traces = answer, confirmed = confirmed - Step.TRACES)
+    fun answerTraces(answer: AllergenAnswer?) = copy(traces = answer, confirmed = confirmed - Step.TRACES)
 
     fun confirm(step: Step): Draft {
         check(step != Step.APPROVE && Step.entries.take(step.ordinal).all { it in confirmed }) { "Faltan pasos anteriores a $step" }

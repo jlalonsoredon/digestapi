@@ -1,6 +1,7 @@
 package com.digestapi.capture.storage
 
 import android.content.Context
+import androidx.room3.AutoMigration
 import androidx.room3.Dao
 import androidx.room3.Database
 import androidx.room3.Embedded
@@ -113,9 +114,17 @@ interface DraftDao {
         find(barcode)?.let(change)?.also { replace(it) }
 }
 
-@Database(entities = [DraftRow::class, DraftPhotoRow::class, DraftItemRow::class, DraftAllergenRow::class], version = 1)
+@Database(
+    entities = [
+        DraftRow::class, DraftPhotoRow::class, DraftItemRow::class, DraftAllergenRow::class,
+        ProductRow::class, VersionRow::class, VersionItemRow::class, VersionAllergenRow::class, VersionPhotoRow::class, ReviewerRow::class,
+    ],
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class CaptureDatabase : RoomDatabase() {
     abstract fun drafts(): DraftDao
+    abstract fun products(): ProductDao
 
     companion object {
         fun open(context: Context, name: String = "capture.db"): CaptureDatabase =

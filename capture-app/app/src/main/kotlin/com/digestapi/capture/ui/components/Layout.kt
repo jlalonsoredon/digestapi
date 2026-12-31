@@ -111,10 +111,10 @@ fun LabelImage(photos: PhotoStore, file: String, crop: CropArea, description: St
 }
 
 @Composable
-fun rememberCrop(photos: PhotoStore, file: String, crop: CropArea) = produceState<ImageBitmap?>(null, file, crop) {
+fun rememberCrop(photos: PhotoStore, file: String, crop: CropArea, side: Int = SCREEN_SIDE) = produceState<ImageBitmap?>(null, file, crop) {
     value = withContext(Dispatchers.IO) {
         try {
-            photos.crop(file, crop, SCREEN_SIDE).asImageBitmap()
+            photos.crop(file, crop, side).asImageBitmap()
         } catch (_: IOException) {
             null
         }

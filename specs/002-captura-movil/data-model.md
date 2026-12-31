@@ -1,6 +1,6 @@
 # Modelo de datos: captura en el móvil
 
-Base SQLite versión 1. Las fotos van en ficheros y la base guarda su nombre y su huella. Fechas en UTC.
+Base SQLite versión 2: la 1 solo tenía los borradores y la 2 añade productos, versiones y el alias. Las fotos van en ficheros y la base guarda su nombre y su huella. Fechas en UTC.
 
 ## Producto
 
@@ -57,6 +57,10 @@ Uno por código como máximo.
 | Fotos o recortes | Texto, Lista, Contiene y Trazas |
 | Texto | Lista, Contiene y Trazas |
 | Lista, a mano o por un sinónimo | Lista, Contiene y Trazas |
+
+## Reviewer
+
+Una sola fila con el alias de quien revisa ahora. Cada versión guarda el suyo, así que cambiarlo no afecta a lo aprobado.
 
 ## Synonym
 
