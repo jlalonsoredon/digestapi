@@ -36,21 +36,21 @@ son las de `data-model.md`. Cada prueba se ejecuta y se ve fallar antes de escri
 
 **Prueba independiente**: en modo avión, código, dos fotos y el borrador sigue al volver a abrir.
 
-- [ ] T012 [P] [H1] Pruebas del borrador: fotos de una a cuatro, orden, un borrador por código y pasos que se repiten, en
+- [x] T012 [P] [H1] Pruebas del borrador: fotos de una a cuatro, orden, un borrador por código y pasos que se repiten, en
   `DT/DraftTest.kt`
-- [ ] T013 [H1] Borrador en `D/Draft.kt`, según `data-model.md`, `Draft` completo, `DraftPhoto.position` y tabla de cambios
-- [ ] T014 [P] [H1] Pruebas de guardar, cerrar y abrir borradores, y del espacio agotado, en `AI/storage/DraftStoreTest.kt`
-- [ ] T015 [H1] Base de datos versión 1 y borradores en `A/storage/CaptureDatabase.kt` y `A/storage/DraftStore.kt`, con el esquema en
+- [x] T013 [H1] Borrador en `D/Draft.kt`, según `data-model.md`, `Draft` completo, `DraftPhoto.position` y tabla de cambios
+- [x] T014 [P] [H1] Pruebas de guardar, cerrar y abrir borradores, y del espacio agotado, en `AI/storage/DraftStoreTest.kt`
+- [x] T015 [H1] Base de datos versión 1 y borradores en `A/storage/CaptureDatabase.kt` y `A/storage/DraftStore.kt`, con el esquema en
   `app/schemas/`
-- [ ] T016 [P] [H1] Pruebas de fotos: recorte a resolución original, giro, sin metadatos y ficheros sobrantes (RF-018), en
+- [x] T016 [P] [H1] Pruebas de fotos: recorte a resolución original, giro, sin metadatos y ficheros sobrantes (RF-018), en
   `AI/storage/PhotoStoreTest.kt`
-- [ ] T017 [H1] Fotos en `A/storage/PhotoStore.kt`
-- [ ] T018 [P] [H1] Pruebas de la medida de foto borrosa con imágenes inventadas en `DT/SharpnessTest.kt`
-- [ ] T019 [H1] Medida en `D/Sharpness.kt`
-- [ ] T020 [H1] Interfaz del lector, con líneas y palabras con posición opcional, y su ausencia, en `A/reading/LabelReader.kt`, con
+- [x] T017 [H1] Fotos en `A/storage/PhotoStore.kt`
+- [x] T018 [P] [H1] Pruebas de la medida de foto borrosa con imágenes inventadas en `DT/SharpnessTest.kt`
+- [x] T019 [H1] Medida en `D/Sharpness.kt`
+- [x] T020 [H1] Interfaz del lector, con líneas y palabras con posición opcional, y su ausencia, en `A/reading/LabelReader.kt`, con
   pruebas en `AT/reading/LabelReaderTest.kt` (RF-005)
-- [ ] T021 [H1] Pruebas de las pantallas de inicio, código, foto y recorte (criterios 1 a 8) en `AI/ui/CaptureFlowTest.kt`
-- [ ] T022 [H1] Cámara y pantallas en `A/camera/`, `A/ui/home/` y `A/ui/capture/`
+- [x] T021 [H1] Pruebas de las pantallas de inicio, código, foto y recorte (criterios 1 a 8) en `AI/ui/CaptureFlowTest.kt`
+- [x] T022 [H1] Cámara y pantallas en `A/camera/`, `A/ui/home/` y `A/ui/capture/`
 
 ## Fase 4: Historia 2 - Revisar y aprobar (P1)
 

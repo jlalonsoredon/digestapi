@@ -62,8 +62,11 @@ Consultado el 2026-12-31. Lo que no está probado se marca como tal.
 - **Decisión**: la foto entera y los recortes van en la carpeta privada de la app. El recorte se saca a la resolución original y
   se guarda en JPEG de calidad 95, sin copiar los datos que añade la cámara.
 - **Copia automática de Android**: desactivada, tanto en la nube como al pasar de un móvil a otro.
-- **Foto borrosa**: se mide el contraste de los bordes del texto (varianza del laplaciano), en Kotlin y sin bibliotecas. La
-  misma medida sirve para «Se lee bien» en la cámara.
+- **Foto borrosa**: se mide, por trozos, el mayor salto entre dos píxeles vecinos frente al contraste del trozo. En Kotlin y sin
+  bibliotecas. La misma medida sirve para «Se lee bien» en la cámara. Sustituye a la varianza del laplaciano, que no separaba
+  bien el desenfoque ligero.
+- **Probado** con las 20 fotos de la prueba de lectura: avisa en 2, las menos nítidas, y en las 20 si se desenfocan. Falta
+  ajustarlo con la cámara de la app. No distingue un texto de cualquier otro dibujo nítido.
 
 ## I8. Lector intercambiable
 

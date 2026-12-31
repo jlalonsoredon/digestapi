@@ -42,12 +42,12 @@ Uno por código como máximo.
 | `reason`, `baseVersion` | Motivo y versión de la que parte, si la hay |
 | `name`, `brand`, `text` | Pueden estar vacíos |
 | `textEdited`, `itemsEdited` | Para avisar antes de perder correcciones |
-| `step` | Texto, Lista, Contiene, Trazas o Aprobar |
-| `textConfirmed`, `itemsConfirmed`, `containsConfirmed`, `tracesConfirmed` | Pasos hechos |
+| `createdAt` | Obligatorio |
+| `textConfirmed`, `itemsConfirmed`, `containsConfirmed`, `tracesConfirmed` | Pasos hechos, en orden. El paso actual es el primero sin hacer |
 | `containsState`, `tracesState` | Como en la versión, o vacío si no se ha elegido |
 | `offStatus` | Sin comprobar, no los tiene o los tiene |
 
-- **DraftPhoto**: `position`, foto entera, rectángulo del recorte, texto leído y resultado de la lectura.
+- **DraftPhoto**: `position`, foto entera, rectángulo del recorte, si puede salir borrosa, texto leído y resultado de la lectura.
 - **DraftItem** y **DraftAllergen**: como los de la versión.
 
 **Cambios que obligan a repetir pasos:**

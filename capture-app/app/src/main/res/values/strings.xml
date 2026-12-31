@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_empty">No tienes productos por revisar</string>
+    <string name="home_empty_detail">Escanea el código de un envase para empezar.</string>
+    <plurals name="home_pending">
+        <item quantity="one">Tienes %d producto por revisar</item>
+        <item quantity="many">Tienes %d productos por revisar</item>
+        <item quantity="other">Tienes %d productos por revisar</item>
+    </plurals>
+    <string name="scan">Escanear</string>
+    <string name="review">Revisar</string>
+    <string name="unnamed">Sin nombre</string>
+    <string name="blurry">Borrosa</string>
+    <string name="today_at">Hoy, %s</string>
+    <string name="yesterday_at">Ayer, %s</string>
+    <string name="close">Cerrar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="proceed">Seguir</string>
+    <string name="next">Continuar</string>
+    <string name="light">Luz</string>
+    <string name="light_on">Encender la luz</string>
+    <string name="light_off">Apagar la luz</string>
+
+    <string name="scan_title">Escanea el código</string>
+    <string name="type_it">Escribirlo</string>
+    <string name="type_title">Escribe el código</string>
+    <string name="barcode">Código de barras</string>
+    <string name="code_wrong">La última cifra no cuadra.</string>
+    <string name="code_wrong_detail">Compara el código con el del envase.</string>
+    <string name="code_internal">Es un código interno de la tienda.</string>
+    <string name="code_internal_detail">Otra tienda puede usarlo para otro producto, así que no se puede capturar.</string>
+    <string name="code_unknown">No es un código de producto.</string>
+    <string name="code_unknown_detail">Debe tener 8, 12 o 13 cifras.</string>
+
+    <string name="permission_title">La cámara hace falta para leer el código y fotografiar la etiqueta.</string>
+    <string name="permission_detail">Las fotos no salen del móvil.</string>
+    <string name="permission_photo_title">Sin foto no se puede capturar.</string>
+    <string name="permission_photo_detail">La foto es la prueba de lo que pone en la etiqueta. No sale del móvil.</string>
+    <string name="permission_ask">Dar permiso</string>
+
+    <string name="photo_title">Fotografía los ingredientes</string>
+    <string name="photo_hint">Incluye las trazas</string>
+    <string name="photo_take">Hacer la foto</string>
+    <string name="photo_sharp">Se lee bien</string>
+    <string name="photo_blurry">Acércate y enfoca</string>
+
+    <string name="crop_title">Ajusta el recorte</string>
+    <string name="crop_blurry">Parte del texto puede salir borrosa.</string>
+    <string name="crop_blurry_detail">Repite la foto o guárdala así.</string>
+    <string name="crop_private">Foto privada. Digestario no la recibe.</string>
+    <string name="crop_repeat">Repetir</string>
+    <string name="crop_save">Guardar borrador</string>
+    <string name="crop_save_again">Guardar y hacer otra foto</string>
+    <string name="crop_save_change">Guardar recorte</string>
+    <string name="corner_top_left">Esquina de arriba a la izquierda</string>
+    <string name="corner_top_right">Esquina de arriba a la derecha</string>
+    <string name="corner_bottom_left">Esquina de abajo a la izquierda</string>
+    <string name="corner_bottom_right">Esquina de abajo a la derecha</string>
+    <string name="move_up">Subir</string>
+    <string name="move_down">Bajar</string>
+    <string name="move_left">Mover a la izquierda</string>
+    <string name="move_right">Mover a la derecha</string>
+
+    <!-- La cantidad es el máximo, siempre en plural. -->
+    <plurals name="photos_count">
+        <item quantity="one">%1$d de %2$d foto</item>
+        <item quantity="many">%1$d de %2$d fotos</item>
+        <item quantity="other">%1$d de %2$d fotos</item>
+    </plurals>
+    <string name="photos_add">Añadir foto</string>
+    <string name="photos_recrop">Ajustar recorte</string>
+    <string name="photos_remove">Quitar la foto %d</string>
+    <string name="photos_remove_title">¿Quitar esta foto?</string>
+    <string name="photos_remove_detail">Se borrará del móvil.</string>
+    <string name="photos_remove_yes">Quitar</string>
+    <string name="photo_number">Foto %d</string>
+    <string name="text_change_title">Has corregido el texto a mano</string>
+    <string name="text_change_detail">Si cambian las fotos y la app consigue leerlas, el texto nuevo sustituirá al tuyo.</string>
+    <string name="reading_pending">Leyendo el texto…</string>
+    <string name="reading_done">Texto leído</string>
+    <string name="reading_failed">Sin texto leído. Lo escribirás al revisar.</string>
+    <string name="off_unchecked">Sin comprobar en Open Food Facts</string>
+    <string name="off_absent">Open Food Facts no tiene sus ingredientes</string>
+    <string name="off_present">Open Food Facts ya tiene sus ingredientes</string>
+
+    <string name="save_failed">No se ha podido guardar.</string>
+    <string name="save_failed_detail">Puede que no quede espacio en el móvil. Libera algo y prueba otra vez.</string>
+</resources>
