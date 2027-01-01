@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Sin sufijo solo se usa en local. Para publicar hay que elegir "staging" o "production".
+  "name": "digestapi-local",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-15",
+  "send_metrics": false,
+  // Vienen activados de serie y guardan la dirección de cada petición (RF-025).
+  "observability": { "enabled": false, "logs": { "enabled": false, "invocation_logs": false }, "traces": { "enabled": false } },
+  "d1_databases": [{ "binding": "DB", "database_name": "digestapi-local", "migrations_dir": "migrations" }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "digestapi-local" }],
+  "durable_objects": { "bindings": [{ "name": "COUNTERS", "class_name": "RequestCounter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RequestCounter"] }],
+  "env": {
+    "staging": {
+      "name": "digestapi-staging",
+      "d1_databases": [{ "binding": "DB", "database_name": "digestapi-staging", "migrations_dir": "migrations" }],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "digestapi-staging" }],
+      "durable_objects": { "bindings": [{ "name": "COUNTERS", "class_name": "RequestCounter" }] }
+    },
+    "production": {
+      "name": "digestapi",
+      "d1_databases": [{ "binding": "DB", "database_name": "digestapi", "migrations_dir": "migrations" }],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "digestapi" }],
+      "durable_objects": { "bindings": [{ "name": "COUNTERS", "class_name": "RequestCounter" }] }
+    }
+  }
+}
