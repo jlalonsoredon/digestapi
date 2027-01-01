@@ -1,6 +1,6 @@
 import { type Allergen, isAllergen, sortedAllergens } from "./allergens";
 import { sha256 } from "./hash";
-import { nameKey, searchKey, withoutPercentage } from "./names";
+import { type Names, namesOf } from "./names";
 
 export const REASONS = ["FIRST", "LABEL_CHANGED", "ERROR_FIXED"] as const;
 export type Reason = (typeof REASONS)[number];
@@ -11,13 +11,9 @@ export interface Answer {
   allergens: Allergen[];
 }
 
-export interface VersionItem {
+export interface VersionItem extends Names {
   text: string;
   level: number;
-  key: string;
-  nameKey: string;
-  /** El texto sin el porcentaje del final. */
-  name: string;
 }
 
 export interface Version {
@@ -104,7 +100,7 @@ function parseItems(value: unknown): VersionItem[] | null {
   for (const sent of value as unknown[]) {
     const { text, level } = (sent ?? {}) as Record<string, unknown>;
     if (!isText(text, MAX_TEXT) || typeof level !== "number" || !Number.isInteger(level) || level < 0) return null;
-    items.push({ text, level, key: searchKey(text), nameKey: nameKey(text), name: withoutPercentage(text) });
+    items.push({ text, level, ...namesOf(text) });
   }
   return items;
 }

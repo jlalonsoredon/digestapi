@@ -1,4 +1,6 @@
+import { listDoubtful } from "../storage/doubts";
 import { readProduct, type StoredProduct } from "../storage/products";
+import { listSynonyms } from "../storage/synonyms";
 import { barcodeIn } from "./barcode";
 import { applyChange } from "./changes";
 import { photoRoutes } from "./photos";
@@ -11,6 +13,8 @@ export const captureRoutes: Route[] = [
   { method: "GET", path: "/v1/capture/session", key: "CAPTURE", limit: null, handle: noContent },
   { method: "POST", path: "/v1/capture/products/lookup", key: "CAPTURE", limit: null, handle: lookup },
   { method: "POST", path: "/v1/capture/changes", key: "CAPTURE", limit: null, handle: applyChange },
+  { method: "GET", path: "/v1/capture/doubts", key: "CAPTURE", limit: null, handle: doubtful },
+  { method: "GET", path: "/v1/capture/synonyms", key: "CAPTURE", limit: null, handle: synonyms },
   ...photoRoutes,
 ];
 
@@ -18,6 +22,15 @@ async function lookup({ request, env }: Call): Promise<Response> {
   const product = await readProduct(env.DB, await barcodeIn(request), false);
   if (!product) throw new Refusal("not_found");
   return json(wholeProduct(product));
+}
+
+async function doubtful({ env }: Call): Promise<Response> {
+  return json({ products: await listDoubtful(env.DB) });
+}
+
+async function synonyms({ env }: Call): Promise<Response> {
+  const saved = await listSynonyms(env.DB);
+  return json({ synonyms: saved.map(({ name, ingredientId, createdAt }) => ({ name, ingredientId, at: isoDate(createdAt) })) });
 }
 
 /** Todo lo que hace falta para tener el producto en otro móvil, con los nombres con que se envió. */

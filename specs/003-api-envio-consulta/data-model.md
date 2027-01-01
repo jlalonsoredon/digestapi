@@ -49,7 +49,8 @@ destino. Al deshacerlo, vuelve con el mismo.
 ### Doubt
 
 `barcode`, `number`, `allergen`, `synonymKey` y, si está resuelta, `reviewer` y `checkedAt`. Solo cuentan las de la última versión. Se
-borran con su sinónimo.
+borran con su sinónimo. Cargar otra versión del catálogo no las recalcula: si cambian los alérgenos de un ingrediente con sinónimos, hay que
+resolverlo antes de esa carga.
 
 ### TableState
 

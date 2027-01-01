@@ -10,6 +10,7 @@ const STATUS = {
   missing_photo: 409,
   newer_version: 409,
   withdrawn: 409,
+  synonym_taken: 409,
   rejected: 422,
   too_many_requests: 429,
   server_error: 500,

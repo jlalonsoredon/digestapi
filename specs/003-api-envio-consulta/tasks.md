@@ -77,13 +77,13 @@ campo son las de `data-model.md`. Cada prueba se ejecuta y se ve fallar antes de
 
 **Prueba independiente**: un sinónimo que afecta a tres productos, guardarlo y deshacerlo.
 
-- [ ] T028 [P] [H5] Pruebas de dudas con los casos compartidos en `ST/domain/doubts.test.ts`
-- [ ] T029 [H5] Dudas en `S/domain/doubts.ts`, según `data-model.md`, `Doubt`
-- [ ] T030 [P] [H5] Pruebas de sinónimos y revisiones (criterios 1, 2, 4 y 5) en `ST/http/synonyms.test.ts`, también con nombre ya
+- [x] T028 [P] [H5] Pruebas de dudas con los casos compartidos en `ST/domain/doubts.test.ts`
+- [x] T029 [H5] Dudas en `S/domain/doubts.ts`, según `data-model.md`, `Doubt`
+- [x] T030 [P] [H5] Pruebas de sinónimos y revisiones (criterios 1, 2, 4 y 5) en `ST/http/synonyms.test.ts`, también con nombre ya
   ocupado e identificador antiguo
-- [ ] T031 [H5] Sinónimos y revisiones en `S/storage/synonyms.ts` y `S/http/changes.ts`, y las listas de la app en `S/http/capture.ts`,
+- [x] T031 [H5] Sinónimos y revisiones en `S/storage/synonyms.ts` y `S/http/changes.ts`, y las listas de la app en `S/http/capture.ts`,
   según `data-model.md`, `Synonym.key` y `Synonym.ingredientId`
-- [ ] T032 Servidor local con datos inventados y comandos exactos en `specs/003-api-envio-consulta/quickstart.md`
+- [x] T032 Servidor local con datos inventados y comandos exactos en `specs/003-api-envio-consulta/quickstart.md`
 
 ## Fase 7: Diseño de las pantallas nuevas
 

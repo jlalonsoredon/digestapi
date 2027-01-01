@@ -33,3 +33,13 @@ const FINAL_PERCENTAGE =
 
 /** Lo escrito en la etiqueta sin el porcentaje del final. */
 export const withoutPercentage = (text: string): string => text.replace(FINAL_PERCENTAGE, "").trim() || text.trim();
+
+/** Las formas de un ingrediente de la etiqueta. */
+export interface Names {
+  key: string;
+  nameKey: string;
+  /** El texto sin el porcentaje del final. */
+  name: string;
+}
+
+export const namesOf = (text: string): Names => ({ key: searchKey(text), nameKey: nameKey(text), name: withoutPercentage(text) });

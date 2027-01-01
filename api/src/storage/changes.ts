@@ -1,4 +1,7 @@
+import { type Doubt, doubtsOf } from "../domain/doubts";
 import { fingerprint, type Version } from "../domain/version";
+import { readKnown, replaceDoubts, resolveDoubt, unchanged, whileChanging } from "./doubts";
+import { addNewIngredients, refreshVisible } from "./newIngredients";
 
 /** Lo que se contesta a un cambio aplicado. */
 export interface Applied {
@@ -7,30 +10,6 @@ export interface Applied {
 }
 
 export type VersionOutcome = Applied | { conflict: "newer_version" | "withdrawn"; number: number } | { conflict: "gap" };
-
-const LATEST = "SELECT max(number) FROM version AS last WHERE last.barcode = version_item.barcode";
-
-/**
- * Un ingrediente nuevo se ve mientras lo lleve la última versión de algún producto activo y nadie lo haya guardado como sinónimo.
- * Nunca se borra: así su identificador no vuelve a usarse.
- */
-const SHOWN = `(
-  EXISTS (
-    SELECT 1 FROM version_item JOIN product USING (barcode)
-    WHERE version_item.name_key = ingredient.key AND product.withdrawn_at IS NULL AND version_item.number = (${LATEST})
-  )
-  AND NOT EXISTS (SELECT 1 FROM synonym WHERE synonym.key = ingredient.key)
-  AND NOT EXISTS (SELECT 1 FROM catalog_name WHERE catalog_name.key = ingredient.key)
-)`;
-
-export const refreshVisible = (db: D1Database): D1PreparedStatement[] =>
-  andRevision(db, db.prepare(`UPDATE ingredient SET visible = ${SHOWN} WHERE kind = 'NEW' AND visible <> ${SHOWN}`));
-
-/** Si la orden cambia algo de la tabla de ingredientes, cambia también su versión (RF-019). Van seguidas en el mismo lote. */
-export const andRevision = (db: D1Database, statement: D1PreparedStatement): D1PreparedStatement[] => [
-  statement,
-  db.prepare("UPDATE table_state SET revision = revision + 1 WHERE changes() > 0"),
-];
 
 const remember = (db: D1Database, changeId: string, applied: Applied): D1PreparedStatement =>
   db.prepare("INSERT INTO applied_change VALUES (?, ?, ?)").bind(changeId, JSON.stringify(applied), Date.now());
@@ -58,10 +37,13 @@ interface Current {
   same: number;
 }
 
-/** Añade una versión detrás de la que hay. Si no es la que esperaba el móvil, no toca nada. */
-export async function addVersion(db: D1Database, changeId: string, barcode: string, version: Version): Promise<VersionOutcome> {
+/** Añade una versión detrás de la que hay. Si no es la que esperaba el móvil, no toca nada. [accepted] son las dudas ya miradas. */
+export const addVersion = (db: D1Database, changeId: string, barcode: string, version: Version, accepted: Doubt[]): Promise<VersionOutcome> =>
+  whileChanging(() => tryToAdd(db, changeId, barcode, version, accepted));
+
+async function tryToAdd(db: D1Database, changeId: string, barcode: string, version: Version, accepted: Doubt[]): Promise<VersionOutcome> {
   const print = await fingerprint(barcode, version);
-  const check = async (): Promise<VersionOutcome | null> => {
+  const conflict = async (): Promise<VersionOutcome | null> => {
     const current = await db
       .prepare(
         `SELECT withdrawn_at, (SELECT coalesce(max(number), 0) FROM version WHERE barcode = ?1) AS number,
@@ -77,13 +59,23 @@ export async function addVersion(db: D1Database, changeId: string, barcode: stri
     return last + 1 < version.number ? { conflict: "gap" } : null;
   };
 
-  const before = await check();
+  const before = await conflict();
   if (before) return before;
+  const texts = version.items.map((item) => item.text);
+  const { seen, known } = await readKnown(db, texts);
+  const check = { reviewer: version.reviewer, at: version.approvedAt };
+  const doubts = doubtsOf(texts, version.contains.allergens, known).map((doubt) =>
+    accepted.some(({ allergen, synonym }) => allergen === doubt.allergen && synonym === doubt.synonym) ? { ...doubt, check } : doubt,
+  );
   try {
-    return await applyOnce(db, changeId, { result: "applied", number: version.number }, versionStatements(db, barcode, version, print));
+    return await applyOnce(db, changeId, { result: "applied", number: version.number }, [
+      unchanged(db, seen),
+      ...versionStatements(db, barcode, version, print),
+      ...replaceDoubts(db, [{ barcode, number: version.number, doubts }]),
+    ]);
   } catch (error) {
     // Otra petición ha cambiado el producto entre la comprobación y el guardado.
-    const after = await check();
+    const after = await conflict();
     if (after) return after;
     throw error;
   }
@@ -113,25 +105,10 @@ function versionStatements(db: D1Database, barcode: string, version: Version, pr
       .prepare("INSERT INTO version_allergen SELECT ?1, ?2, value ->> 0, value ->> 1 FROM json_each(?3)")
       .bind(barcode, number, JSON.stringify(allergens)),
     db.prepare("INSERT INTO version_photo SELECT ?1, ?2, key + 1, value FROM json_each(?3)").bind(barcode, number, JSON.stringify(photos)),
-    ...andRevision(db, db.prepare(NEW_INGREDIENTS).bind(JSON.stringify(items))),
+    ...addNewIngredients(db, items),
     ...refreshVisible(db),
   ];
 }
-
-/** Los de la lista que nadie conoce todavía, numerados a partir del último. */
-const NEW_INGREDIENTS = `
-  INSERT INTO ingredient (id, kind, name, key, number)
-  SELECT 'digestapi:' || number, 'NEW', name, name_key, number FROM (
-    SELECT name, name_key, (SELECT coalesce(max(number), 0) FROM ingredient) + row_number() OVER (ORDER BY position) AS number
-    FROM (
-      SELECT min(key) AS position, value ->> 'name' AS name, value ->> 'nameKey' AS name_key FROM json_each(?1) AS item
-      WHERE value ->> 'nameKey' <> ''
-        AND NOT EXISTS (SELECT 1 FROM catalog_name WHERE catalog_name.key IN (item.value ->> 'key', item.value ->> 'nameKey'))
-        AND NOT EXISTS (SELECT 1 FROM synonym WHERE synonym.key IN (item.value ->> 'key', item.value ->> 'nameKey'))
-        AND NOT EXISTS (SELECT 1 FROM ingredient WHERE ingredient.key = item.value ->> 'nameKey')
-      GROUP BY value ->> 'nameKey'
-    )
-  )`;
 
 export async function productExists(db: D1Database, barcode: string): Promise<boolean> {
   return (await db.prepare("SELECT 1 FROM product WHERE barcode = ?").bind(barcode).first()) !== null;
@@ -148,3 +125,11 @@ export const recover = (db: D1Database, changeId: string, barcode: string): Prom
     db.prepare("UPDATE product SET withdrawn_at = NULL, withdrawn_reason = NULL WHERE barcode = ?").bind(barcode),
     ...refreshVisible(db),
   ]);
+
+export async function versionExists(db: D1Database, barcode: string, number: number): Promise<boolean> {
+  return (await db.prepare("SELECT 1 FROM version WHERE barcode = ? AND number = ?").bind(barcode, number).first()) !== null;
+}
+
+export const resolve = (
+  db: D1Database, changeId: string, barcode: string, number: number, doubt: Doubt, reviewer: string, at: number,
+): Promise<Applied> => applyOnce(db, changeId, { result: "applied" }, [resolveDoubt(db, barcode, number, doubt, reviewer, at)]);

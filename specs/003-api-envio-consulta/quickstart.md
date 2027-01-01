@@ -4,8 +4,32 @@ Todo con productos inventados y en local, sin cuenta de Cloudflare.
 
 ## Preparar
 
-Desde `api/`: `npm ci`, aplicar las migraciones locales, cargar el catálogo desde `datos/` y crear una clave local de cada tipo. Los
-comandos exactos se anotan aquí al programarlos.
+Desde `api/`, en PowerShell. La base local queda en `api/.wrangler/`, fuera del repositorio. Cada clave se enseña una sola vez.
+
+```powershell
+npm ci
+Copy-Item .dev.vars.example .dev.vars
+npx wrangler d1 migrations apply DB --local
+node scripts/catalog.mjs
+node scripts/keys.mjs create capture "local"
+node scripts/keys.mjs create read "local-consulta"
+npx wrangler dev
+```
+
+El catálogo se lee de `datos/app-captura/ingredients.tsv`, que no está en el repositorio. Con el servidor en marcha, en otro terminal,
+tres productos inventados: uno aprobado, uno por revisar y uno retirado.
+
+```powershell
+$env:CAPTURE_KEY = "la clave de escritura"
+node scripts/sample.mjs
+```
+
+Consultar uno:
+
+```powershell
+$body = '{"barcode":"8400000000024"}'
+Invoke-RestMethod http://127.0.0.1:8787/v1/products/lookup -Method Post -Body $body -Headers @{ Authorization = "Bearer la clave de consulta" }
+```
 
 ## Pruebas automáticas
 
