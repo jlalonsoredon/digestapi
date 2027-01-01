@@ -122,7 +122,7 @@ son las de `data-model.md`. Cada prueba se ejecuta y se ve fallar antes de escri
 
 ## Fase 9: Cierre
 
-- [ ] T053 Recorridos de `specs/002-captura-movil/quickstart.md` en el emulador, con capturas en claro, oscuro y letra al 200 %
+- [x] T053 Recorridos de `specs/002-captura-movil/quickstart.md` en el emulador, con capturas en claro, oscuro y letra al 200 %
 - [ ] T054 Adaptador del lector elegido en `A/reading/`, cuando termine `specs/001-prueba-lectura/`. Si da la posición de las
   palabras, guardarla y subrayar los alérgenos también sobre la foto (RF-014); hasta entonces se subrayan en el texto
 - [ ] T055 En el móvil, con permiso del usuario: cámara, aviso de foto borrosa, CE-001 y CE-002

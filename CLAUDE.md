@@ -3,7 +3,7 @@
 Base de datos propia de productos con sus ingredientes, para los que no los tienen en Open Food Facts. Tendrá una app de
 captura (código de barras y foto de la etiqueta) y una API que consultará Digestario.
 
-- **Fase actual:** definición. Entrevista general hecha; sin especificación aprobada y sin código.
+- **Fase actual:** desarrollo. App de captura hecha y probada en el emulador; prueba de lectura en pausa y API sin especificar.
 - Las decisiones están en `docs/MEMORIA.md` y los principios, en `.specify/memory/constitution.md`. `INICIO.md` es el punto
   de partida, con el contexto y los datos comprobados.
 
