@@ -5,13 +5,14 @@
 **Creada**: 2026-12-31
 
 **Estado**: aprobada por el usuario el 2026-12-31, con las propuestas marcadas (P). Cambio decidido por él el mismo día: se
-admiten las métricas de ML Kit (RF-020 y CE-007)
+admiten las métricas de ML Kit (RF-020 y CE-007). Ampliada el 2027-01-01 con los cambios de
+[`003-api-envio-consulta`](../003-api-envio-consulta/spec.md), marcados **(003)** y aún sin programar
 
 **Origen**: entrevista del 2026-12-31 (13 preguntas), decisiones de `docs/MEMORIA.md` y diseño aprobado el mismo día
 ([`diseno.png`](diseno.png)).
 
 App para Android de uso propio. Cubre desde escanear un producto hasta dejarlo aprobado como «pendiente de enviar». Todo
-ocurre en el móvil; el envío a la API va en otra especificación.
+ocurre en el móvil; el envío a la API va en la especificación `003`.
 
 Lo marcado con **(P)** no salió en la entrevista: lo propuso Claude para completar los huecos y el usuario lo aprobó con
 esta especificación.
@@ -106,8 +107,9 @@ La app avisa si Open Food Facts ya tiene los ingredientes o si el producto ya es
    aprobar.
 4. **Dado** un error de Open Food Facts o una espera de más de 5 segundos **(P)**, **cuando** se escanea, **entonces** se sigue
    como sin conexión.
-5. **Dado** un producto aprobado en el móvil, **cuando** se escanea, **entonces** se ven sus versiones y se elige «ha cambiado
-   la etiqueta» o «corrijo un error».
+5. **Dado** un producto aprobado en el móvil o en el servidor, **cuando** se escanea, **entonces** la app dice «Ya está en la
+   base, no hay que hacer nada» y deja dos botones opcionales, «Ha cambiado la etiqueta» y «Corrijo un error». Si no se pulsa
+   ninguno, no se guarda nada **(003)**.
 6. **Dado** «corrijo un error», **cuando** empieza la versión nueva, **entonces** parte de los datos y los recortes que ya hay,
    sin pedir otra foto.
 7. **Dado** «ha cambiado la etiqueta», **cuando** empieza la versión nueva, **entonces** pide fotos nuevas.
@@ -140,6 +142,8 @@ sinónimo y comprobar el efecto en los tres.
    arriba en el inicio. El usuario mira la foto y confirma que está bien o crea una versión con «corrijo un error» **(P)**.
 7. **Dado** un sinónimo, **cuando** se deshace, **entonces** el ingrediente vuelve a «sin reconocer» en todos los productos, con
    el mismo efecto sobre los borradores. En los aprobados no cambia ningún alérgeno.
+8. **Dado** un sinónimo guardado o deshecho, **cuando** llega al servidor, **entonces** su efecto y «por revisar» alcanzan a
+   todos los productos del servidor, no solo a los de este móvil **(003)**.
 
 ---
 
@@ -211,7 +215,8 @@ Mientras no exista el envío, el usuario guarda lo aprobado en un archivo y pued
 - **RF-007**: la lista DEBE conservar los niveles y el orden. Un paréntesis después de un ingrediente abre un nivel; la coma y
   la «y» separan.
 - **RF-008**: la app DEBE reconocer los ingredientes con la tabla que lleva dentro y los sinónimos guardados, sin contar
-  mayúsculas ni espacios de más. NO DEBE enlazar por parecido.
+  mayúsculas ni espacios de más. NO DEBE enlazar por parecido. La tabla se actualiza desde el servidor; la que va dentro sirve
+  hasta la primera descarga **(003)**.
 - **RF-009**: lo no reconocido DEBE quedar marcado y en una lista de ingredientes nuevos, con los productos donde aparece. No
   impide aprobar.
 - **RF-010**: un sinónimo DEBE elegirlo y confirmarlo el usuario, valer para todos los productos y poder deshacerse.
@@ -243,7 +248,8 @@ Mientras no exista el envío, el usuario guarda lo aprobado en un archivo y pued
   automática de Android en la nube **(P)**.
 - **RF-020**: la app DEBE consultar solo Open Food Facts y enviarle solo el código de barras, sin ningún dato del usuario. Se
   admiten las métricas de uso y rendimiento que ML Kit manda a Google, que no incluyen fotos, textos ni códigos. Sin
-  publicidad, y sin otras estadísticas ni avisos de fallos a terceros.
+  publicidad, y sin otras estadísticas ni avisos de fallos a terceros. Además se conecta al servidor de Digestapi para lo que
+  dice la `003` **(003)**.
 
 ### Copia
 
@@ -255,7 +261,8 @@ Mientras no exista el envío, el usuario guarda lo aprobado en un archivo y pued
 
 - **RF-023**: las pantallas DEBEN seguir `diseno.png`, en claro y oscuro según el ajuste del móvil. Cambian tres textos, porque
   aún no hay envío: «Aprobar y enviar» pasa a «Aprobar»; el aviso de la copia habla de la copia manual; y «Ya está en
-  Digestapi» pasa a «Ya está en este móvil» **(P)**.
+  Digestapi» pasa a «Ya está en este móvil» **(P)**. Con el envío, este último pasa a «Ya está en la base, no hay que hacer
+  nada», y se añaden la clave, el ajuste de wifi y el estado de los envíos **(003)**.
 - **RF-024**: la app NO DEBE usar el coral de Digestario. Todo aviso lleva icono y texto, no solo color.
 - **RF-025**: lo que se pulsa DEBE medir al menos 48 dp, los textos tener un contraste de 4,5:1 o más, y todo poder usarse con
   el lector de pantalla y con la letra del sistema al 200 % **(P)**.
@@ -278,8 +285,8 @@ Mientras no exista el envío, el usuario guarda lo aprobado en un archivo y pued
   ninguno de más.
 - **CE-005**: en modo avión funciona todo menos la comprobación en Open Food Facts.
 - **CE-006**: una copia recuperada en una app vacía da los mismos productos, versiones, fotos y sinónimos.
-- **CE-007**: en una sesión completa solo hay conexiones a Open Food Facts, con el código de barras, y las métricas de ML Kit a
-  Google.
+- **CE-007**: en una sesión completa solo hay conexiones a Open Food Facts, con el código de barras, las métricas de ML Kit a
+  Google y las del servidor de Digestapi **(003)**.
 
 ## Cambio en la constitución
 
@@ -292,9 +299,8 @@ el 2026-12-31 esta aclaración, versión 2.0.1:
 
 ## Fuera de esta especificación
 
-- La API, el envío, las claves y la copia semanal en la nube.
-- Pasar los sinónimos y los ingredientes nuevos al servidor, y buscar allí por sinónimo. Decidido el 2026-12-31 para la
-  especificación de la API.
+- La API, el envío y las claves, que van en la `003`, y la copia semanal en la nube.
+- Pasar los sinónimos y los ingredientes nuevos al servidor, y buscar allí por sinónimo: va en la `003`.
 - Importar el fichero de la AESAN.
 - Elegir el lector, que depende de la prueba `001`.
 - El icono de la app, que se aprobará aparte.

@@ -58,8 +58,9 @@ código lo cumple y no al revés.
   alérgenos.
 - **Única excepción:** los datos importados de una fuente permitida pueden publicarse marcados como «sin revisar», con su
   fuente y su año, y con alérgenos y trazas «sin comprobar». NUNCA pueden sustituir a lo aprobado por una persona.
-- Un ingrediente no reconocido queda sin identificador; la app y la API NO lo enlazan por parecido. Solo una persona puede
-  guardarlo como sinónimo de otro, viendo antes los alérgenos que hereda. Un sinónimo NUNCA cambia por sí solo los alérgenos
+- Un ingrediente no reconocido queda sin enlazar con ninguno conocido. Puede entrar en la tabla con identificador propio,
+  marcado «sin clasificar» y con los alérgenos «sin comprobar»; la app y la API NO lo enlazan por parecido. Solo una persona
+  puede guardarlo como sinónimo de otro, viendo antes los alérgenos que hereda. Un sinónimo NUNCA cambia por sí solo los alérgenos
   confirmados de un producto.
 
 **Justificación:** un error en un alérgeno puede ser un riesgo para la salud.
@@ -77,7 +78,8 @@ código lo cumple y no al revés.
 
 - NO se registra quién consulta qué. La IP solo se usa para limitar las peticiones.
 - La consulta de PRODUCTOS exige clave y es por código de barras, de uno en uno: sin listado, búsqueda ni descarga
-  completa.
+  completa. Estos límites se aplican a la clave de consulta. Con la de escritura, la app de captura puede además pedir la
+  lista de productos por revisar y ver las fotos.
 - La tabla de INGREDIENTES es pública: puede listarse y DEBE poder descargarse entera, con licencia ODbL y citando a Open
   Food Facts.
 - La API NUNCA entrega las fotos a Digestario.
@@ -128,10 +130,13 @@ código lo cumple y no al revés.
 
 ### Enmiendas
 
+- **2.0.2 (2027-01-01), aprobada por el responsable del proyecto.** Aclara en el principio V que un ingrediente nuevo puede
+  tener identificador propio, sin clasificar, y en el VII que los límites de consulta son los de la clave de consulta. Impacto:
+  `specs/002-captura-movil/` y `specs/003-api-envio-consulta/`.
 - **2.0.1 (2026-12-31), aprobada por el responsable del proyecto.** Aclara en el principio V que una persona puede guardar
   sinónimos. Impacto: `specs/002-captura-movil/` y la especificación de la API, aún sin escribir.
 - **2.0.0 (2026-12-30), aprobada por el responsable del proyecto.** El principio VII limita a PRODUCTOS la consulta solo
   por código, y la tabla de INGREDIENTES pasa a ser pública. La consulta a Open Food Facts deja de bloquear la
   especificación y pasa a ser requisito para abrir la API a Digestario. Impacto: especificación de la API, aún sin escribir.
 
-**Versión**: 2.0.1 | **Ratificada**: 2026-12-28 | **Última enmienda**: 2026-12-31
+**Versión**: 2.0.2 | **Ratificada**: 2026-12-28 | **Última enmienda**: 2027-01-01

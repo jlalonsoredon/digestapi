@@ -1,0 +1,34 @@
+# Guía de comprobación: envío y consulta de la API
+
+Todo con productos inventados y en local, sin cuenta de Cloudflare.
+
+## Preparar
+
+Desde `api/`: `npm ci`, aplicar las migraciones locales, cargar el catálogo desde `datos/` y crear una clave local de cada tipo. Los
+comandos exactos se anotan aquí al programarlos.
+
+## Pruebas automáticas
+
+| Dónde | Comando | Comprueba |
+|---|---|---|
+| `api/` | `npm run typecheck`, `npm run lint`, `npm test` | Tipos, estilo, reglas, base, rutas y contratos |
+| `capture-app/` | Los de la [`002`](../002-captura-movil/quickstart.md) | Cola, conflictos, clave y pantallas |
+| Los dos | `shared-tests/`, dentro de los anteriores | Que la app y el servidor comparan nombres, códigos y dudas igual |
+
+## Recorridos
+
+Con el servidor local y el emulador:
+
+1. **Envío** (historia 1 y CE-002): aprobar 20 productos cortando la conexión en momentos distintos. Llegan los 20, una sola vez.
+2. **Estados** (historia 2 y CE-004): consultar uno aprobado, uno por revisar, uno retirado, uno que no existe y un código mal
+   escrito, y provocar un fallo interno.
+3. **Ingredientes** (historia 3 y CE-006): comparar la descarga con la búsqueda de cada nombre.
+4. **Móvil nuevo** (historia 4 y CE-005): borrar los datos de la app, poner la clave y escanear todos los productos.
+5. **Conflicto** (historia 4): aprobar sin conexión uno que ya está y probar las dos respuestas.
+6. **Sinónimos** (historia 5): guardar y deshacer uno que afecte a productos que no están en el móvil.
+7. **Claves** (historia 6): cada operación sin clave, con cada tipo y con una anulada; superar cada límite.
+8. **Rastro** (CE-007): revisar la base, el espacio de fotos y la configuración de registros después de todo lo anterior.
+
+## Con la publicación de prueba
+
+Medir CE-001, CE-003 y el cálculo de cada petición, que en local no se limita, y repetir el recorrido 8 en el panel de Cloudflare.

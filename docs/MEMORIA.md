@@ -8,8 +8,8 @@ Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
 - [x] Base: `CLAUDE.md`, Spec Kit 1.4.7, skills de proceso y repositorio público en GitHub
   (`origin`, `master`).
 - [x] Entrevista general (19 preguntas).
-- [x] Constitución 1.0.0 ratificada por el usuario el 2026-12-28; enmiendas 2.0.0 (2026-12-30) y 2.0.1
-  (2026-12-31) aprobadas.
+- [x] Constitución 1.0.0 ratificada por el usuario el 2026-12-28; enmiendas 2.0.0 (2026-12-30), 2.0.1
+  (2026-12-31) y 2.0.2 (2027-01-01) aprobadas.
 - [x] Revisión de la licencia ODbL del catálogo: ver `docs/licencia-odbl.md`. No queda claro que guardar solo los
   identificadores evite abrir la base.
 - [ ] Consulta a Open Food Facts sobre el catálogo: aplazada por el usuario el 2026-12-28. El 2026-12-30 decidió usar
@@ -23,7 +23,8 @@ Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
   comparar los lectores y elegir uno.
 - [ ] App de captura: diseño y entrevista terminados el 2026-12-31. Especificación
   `specs/002-captura-movil/` aprobada el mismo día; plan aprobado también. En `capture-app/`, hechas la base común y las historias 1, capturar, 2, revisar y aprobar, 3, avisos y versiones nuevas, 4, sinónimos, 5, copiar y recuperar, y 6, borrar y retirar (tareas T001 a T053 y T057), con el repaso completo hecho en el emulador el 2027-01-01. Falta el lector elegido (T054), la prueba en el móvil (T055) y el cierre (T056).
-- [ ] Especificación de la API.
+- [ ] API, primera especificación: `specs/003-api-envio-consulta/`, aprobada el 2027-01-01, con sus cambios ya anotados en la
+  002. Plan aprobado el mismo día.
 
 ## Decisiones
 
@@ -77,6 +78,12 @@ Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
 | 2026-12-31 | Los borradores se borran, con confirmación. Los aprobados se retiran con un motivo y se pueden recuperar: no cuentan como aprobados ni se envían, pero conservan versiones y fotos | Conservar la prueba y evitar pérdidas por un toque equivocado |
 | 2026-12-31 | Detalles de la app: lectura automática sin conexión, o texto a mano si falla; pasos en orden; se puede aprobar aunque un alérgeno no cuadre, tras confirmarlo dos veces; solo castellano; alias de quien revisa; única consulta, Open Food Facts con el código de barras; Android 14 o posterior | Aceptados en bloque por el usuario |
 | 2026-12-31 | En la app de captura se admite ML Kit, para los códigos de barras y también como lector si gana la prueba, aunque mande métricas a Google | Elección del usuario: aquí no hay datos de salud ni privados. No cambia el orden de la prueba de lectura ni la regla de Digestario |
+| 2027-01-01 | API en dos especificaciones: primero, envío desde la app y consulta; después, copias en la nube, que deben estar antes de que Digestario la use. La AESAN, fuera por ahora | Probar pronto el recorrido completo |
+| 2027-01-01 | Lo aprobado se envía solo, con reintentos y un ajuste «solo con wifi» desactivado de serie. Los sinónimos los aplica el servidor a todos los productos | La aprobación ya es la revisión humana |
+| 2027-01-01 | Al escanear: si está en Open Food Facts con ingredientes, o si está en nuestra base, no hay que hacer nada; si no, se captura. En nuestra base quedan dos botones opcionales, «Ha cambiado la etiqueta» y «Corrijo un error». Matiza el «siempre se crea una versión nueva» del 2026-12-31 | Petición del usuario: no guardar lo que ya está. La app consulta también el servidor, y así no hace falta recuperar nada en un móvil nuevo |
+| 2027-01-01 | La API responde «retirado» con la fecha y sin motivo, y los productos «por revisar» con los datos aprobados, la marca y el alérgeno en duda aparte. No entrega el alias de quien revisa | No ocultar un posible alérgeno ni dar datos que Digestario no necesita |
+| 2027-01-01 | Ingredientes: búsqueda y descarga completa con número de versión, sin clave y con límite por IP. Los nuevos entran directamente, «sin clasificar» y con alérgenos «sin comprobar»; si pasan a sinónimo, su identificador lleva al correcto | La tabla es pública (ODbL) y Digestario podrá usarla sin conexión |
+| 2027-01-01 | La clave de escritura la escribe el usuario una vez en los ajustes de la app y se guarda cifrada. Límites por IP: 60 consultas de productos y 60 búsquedas por minuto, 10 descargas por hora y 10 claves erróneas por minuto | Una clave incluida al compilar se puede extraer |
 
 ## Hallazgos por valorar
 
