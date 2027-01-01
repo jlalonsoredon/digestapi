@@ -24,7 +24,7 @@ Estado y decisiones de Digestapi. Mantener por debajo de 100 líneas.
 - [ ] App de captura: diseño y entrevista terminados el 2026-12-31. Especificación
   `specs/002-captura-movil/` aprobada el mismo día; plan aprobado también. En `capture-app/`, hechas la base común y las historias 1, capturar, 2, revisar y aprobar, 3, avisos y versiones nuevas, 4, sinónimos, 5, copiar y recuperar, y 6, borrar y retirar (tareas T001 a T053 y T057), con el repaso completo hecho en el emulador el 2027-01-01. Falta el lector elegido (T054), la prueba en el móvil (T055) y el cierre (T056).
 - [ ] API, primera especificación: `specs/003-api-envio-consulta/`, aprobada el 2027-01-01, con sus cambios ya anotados en la
-  002. Plan aprobado el mismo día. El servidor, en `api/`, está completo en local (T001 a T032 de 53). Falta el diseño de las pantallas nuevas, la app y la publicación de prueba.
+  002. Plan aprobado el mismo día. El servidor, en `api/`, está completo en local (T001 a T032 de 53). Diseño de las pantallas nuevas (`diseno.png` de la 003) aprobado el 2027-01-01. Falta la app y la publicación de prueba.
 
 ## Decisiones
 

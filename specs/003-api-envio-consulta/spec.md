@@ -281,7 +281,11 @@ Incorporados a la `002` el 2027-01-01:
 - **RF-008:** la tabla de ingredientes se actualiza desde el servidor; la que va dentro sirve hasta la primera descarga.
 - **RF-020 y CE-007:** la app se conecta también al servidor de Digestapi.
 - **RF-023:** «Ya está en este móvil» pasa a «Ya está en la base, no hay que hacer nada». Hace falta un apartado para la clave,
-  el ajuste de wifi y el estado de los envíos, que no están en `diseno.png`.
+  el ajuste de wifi y el estado de los envíos, que no están en el `diseno.png` de la 002.
+- **Pantallas nuevas:** DEBEN seguir el [`diseno.png`](diseno.png) de esta especificación, aprobado por el usuario el 2027-01-01. Con él
+  aprobó también tres detalles: de la clave guardada se enseñan solo los cuatro últimos caracteres; el alias se puede cambiar en Ajustes;
+  y los textos que dicen que las fotos no salen del móvil pasan a decir que se envían solo al servidor privado y que Digestario no las
+  recibe.
 - La copia manual y su aviso semanal siguen igual hasta la segunda especificación de la API.
 
 ## Cambios en la constitución

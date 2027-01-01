@@ -87,7 +87,7 @@ campo son las de `data-model.md`. Cada prueba se ejecuta y se ve fallar antes de
 
 ## Fase 7: Diseño de las pantallas nuevas
 
-- [ ] T033 Diseño de ajustes, estado de los envíos, producto que ya está y conflicto en
+- [x] T033 Diseño de ajustes, estado de los envíos, producto que ya está y conflicto en
   `specs/003-api-envio-consulta/diseno.png`. **No seguir con pantallas hasta que el usuario lo apruebe**
 
 ## Fase 8: Historias 1 y 6 - La app envía (P1)
@@ -105,7 +105,8 @@ campo son las de `data-model.md`. Cada prueba se ejecuta y se ve fallar antes de
 - [ ] T041 [H1] Cliente en `A/sync/ServerClient.kt`, con la dirección en `capture-app/local.properties`
 - [ ] T042 [H1] Pruebas y código del envío en segundo plano, con red o solo con wifi, en `AI/sync/SendWorkerTest.kt` y
   `A/sync/SendWorker.kt`; actualizar los permisos previstos en `AT/ManifestTest.kt`
-- [ ] T043 [H6] Pruebas y pantallas de ajustes y estado de los envíos en `AI/ui/SettingsFlowTest.kt` y `A/ui/settings/`
+- [ ] T043 [H6] Pruebas y pantallas de ajustes y estado de los envíos en `AI/ui/SettingsFlowTest.kt` y `A/ui/settings/`,
+  con el alias, los cuatro últimos caracteres de la clave y los textos nuevos sobre las fotos
 
 ## Fase 9: Historia 4 - Saber al escanear si ya está (P1)
 
