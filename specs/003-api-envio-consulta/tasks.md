@@ -58,19 +58,19 @@ campo son las de `data-model.md`. Cada prueba se ejecuta y se ve fallar antes de
 
 **Prueba independiente**: enviar un producto cortando a mitad y consultarlo en cada estado.
 
-- [ ] T019 [P] [H1] Pruebas de comprobación de una versión (RF-005) en `ST/domain/version.test.ts`
-- [ ] T020 [H1] Comprobación en `S/domain/version.ts`, según `data-model.md`, `Version` completo, `VersionItem`, `VersionAllergen` y
+- [x] T019 [P] [H1] Pruebas de comprobación de una versión (RF-005) en `ST/domain/version.test.ts`
+- [x] T020 [H1] Comprobación en `S/domain/version.ts`, según `data-model.md`, `Version` completo, `VersionItem`, `VersionAllergen` y
   `VersionPhoto.sha256`
-- [ ] T021 [P] [H1] Pruebas de fotos en `ST/http/photos.test.ts`: huella, tamaño, repetición y clave de consulta rechazada (RF-022)
-- [ ] T022 [H1] Fotos en `S/storage/photos.ts` y `S/http/photos.ts`
-- [ ] T023 [P] [H1] Pruebas de cambios en `ST/http/changes.test.ts`: versión, retirada y recuperación, repetición, orden, conflicto, foto
+- [x] T021 [P] [H1] Pruebas de fotos en `ST/http/photos.test.ts`: huella, tamaño, repetición y clave de consulta rechazada (RF-022)
+- [x] T022 [H1] Fotos en `S/storage/photos.ts` y `S/http/photos.ts`
+- [x] T023 [P] [H1] Pruebas de cambios en `ST/http/changes.test.ts`: versión, retirada y recuperación, repetición, orden, conflicto, foto
   que falta y fallo a mitad (criterios 5 a 8 y RF-002 a RF-004)
-- [ ] T024 [H1] Cambios en `S/storage/changes.ts`, `S/storage/products.ts` y `S/http/changes.ts`, según `data-model.md`,
+- [x] T024 [H1] Cambios en `S/storage/changes.ts`, `S/storage/products.ts` y `S/http/changes.ts`, según `data-model.md`,
   `Version.fingerprint`, `AppliedChange.changeId`, `Product.withdrawnAt`, `Product.withdrawnReason` e `Ingredient.key`
-- [ ] T025 [P] [H2] Pruebas de la consulta pública en `ST/http/products.test.ts`: criterios 1 a 9, forma exacta de cada respuesta y
+- [x] T025 [P] [H2] Pruebas de la consulta pública en `ST/http/products.test.ts`: criterios 1 a 9, forma exacta de cada respuesta y
   ausencia de lo que prohíbe RF-012
-- [ ] T026 [H2] Consulta en `S/http/products.ts`, con los enlaces resueltos al leer
-- [ ] T027 [H1] Pruebas y código de la consulta de la app y la comprobación de la clave en `ST/http/capture.test.ts` y
+- [x] T026 [H2] Consulta en `S/http/products.ts`, con los enlaces resueltos al leer
+- [x] T027 [H1] Pruebas y código de la consulta de la app y la comprobación de la clave en `ST/http/capture.test.ts` y
   `S/http/capture.ts`, según `contracts/capture-api.md`
 
 ## Fase 6: Historia 5 - Sinónimos y dudas, en el servidor (P2)

@@ -7,6 +7,10 @@ const STATUS = {
   https_required: 403,
   not_found: 404,
   unknown_route: 404,
+  missing_photo: 409,
+  newer_version: 409,
+  withdrawn: 409,
+  rejected: 422,
   too_many_requests: 429,
   server_error: 500,
 } as const;
@@ -20,11 +24,16 @@ export const json = (body: unknown, status = 200, headers: Record<string, string
 
 export const noContent = (): Response => new Response(null, { status: 204, headers: NO_STORE });
 
-export const failure = (error: ErrorCode, headers: Record<string, string> = {}): Response => json({ error }, STATUS[error], headers);
+export const failure = (error: ErrorCode, headers: Record<string, string> = {}, details: object = {}): Response =>
+  json({ error, ...details }, STATUS[error], headers);
 
 /** Para dejar de atender una petición desde cualquier punto. */
 export class Refusal extends Error {
-  constructor(readonly code: ErrorCode) {
+  constructor(
+    readonly code: ErrorCode,
+    /** Lo que puede saber quien pregunta. */
+    readonly details: object = {},
+  ) {
     super(code);
   }
 }

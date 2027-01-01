@@ -25,7 +25,7 @@ export function createRouter(routes: Route[]): (request: Request, env: Env) => P
     try {
       return await respond(routes, request, env);
     } catch (error) {
-      return failure(error instanceof Refusal ? error.code : "server_error");
+      return error instanceof Refusal ? failure(error.code, {}, error.details) : failure("server_error");
     }
   };
 }

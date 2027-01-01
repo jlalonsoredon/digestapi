@@ -27,3 +27,9 @@ export function searchKey(text: string): string {
 export function nameKey(text: string): string {
   return searchKey(text.replace(PERCENTAGE, " "));
 }
+
+const FINAL_PERCENTAGE =
+  /[ \t\n\v\f\r]*\(?[ \t\n\v\f\r]*(?:(?:m[ií]n|m[aá]x)\.?[ \t\n\v\f\r]*)?\d+(?:[.,]\d+)?[ \t\n\v\f\r]*%[ \t\n\v\f\r]*\)?$/iu;
+
+/** Lo escrito en la etiqueta sin el porcentaje del final. */
+export const withoutPercentage = (text: string): string => text.replace(FINAL_PERCENTAGE, "").trim() || text.trim();
