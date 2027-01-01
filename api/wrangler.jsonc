@@ -7,6 +7,16 @@
   "send_metrics": false,
   // Vienen activados de serie y guardan la dirección de cada petición (RF-025).
   "observability": { "enabled": false, "logs": { "enabled": false, "invocation_logs": false }, "traces": { "enabled": false } },
+  // Límites por IP (RF-023). Cada entorno lleva los suyos porque no se heredan.
+  "vars": {
+    "ALLOW_HTTP": true,
+    "LIMITS": {
+      "products": { "requests": 60, "seconds": 60 },
+      "ingredientSearch": { "requests": 60, "seconds": 60 },
+      "ingredientDownload": { "requests": 10, "seconds": 3600 },
+      "wrongKey": { "requests": 10, "seconds": 60 }
+    }
+  },
   "d1_databases": [{ "binding": "DB", "database_name": "digestapi-local", "migrations_dir": "migrations" }],
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "digestapi-local" }],
   "durable_objects": { "bindings": [{ "name": "COUNTERS", "class_name": "RequestCounter" }] },
@@ -14,12 +24,30 @@
   "env": {
     "staging": {
       "name": "digestapi-staging",
+      "vars": {
+        "ALLOW_HTTP": false,
+        "LIMITS": {
+          "products": { "requests": 60, "seconds": 60 },
+          "ingredientSearch": { "requests": 60, "seconds": 60 },
+          "ingredientDownload": { "requests": 10, "seconds": 3600 },
+          "wrongKey": { "requests": 10, "seconds": 60 }
+        }
+      },
       "d1_databases": [{ "binding": "DB", "database_name": "digestapi-staging", "migrations_dir": "migrations" }],
       "r2_buckets": [{ "binding": "FILES", "bucket_name": "digestapi-staging" }],
       "durable_objects": { "bindings": [{ "name": "COUNTERS", "class_name": "RequestCounter" }] }
     },
     "production": {
       "name": "digestapi",
+      "vars": {
+        "ALLOW_HTTP": false,
+        "LIMITS": {
+          "products": { "requests": 60, "seconds": 60 },
+          "ingredientSearch": { "requests": 60, "seconds": 60 },
+          "ingredientDownload": { "requests": 10, "seconds": 3600 },
+          "wrongKey": { "requests": 10, "seconds": 60 }
+        }
+      },
       "d1_databases": [{ "binding": "DB", "database_name": "digestapi", "migrations_dir": "migrations" }],
       "r2_buckets": [{ "binding": "FILES", "bucket_name": "digestapi" }],
       "durable_objects": { "bindings": [{ "name": "COUNTERS", "class_name": "RequestCounter" }] }

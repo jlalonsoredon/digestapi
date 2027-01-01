@@ -16,4 +16,7 @@ tasks.test {
     val data = rootProject.layout.projectDirectory.dir("../datos")
     systemProperty("dataFolder", data.asFile.absolutePath)
     inputs.files(fileTree(data) { include("app-captura/ingredients.tsv", "prueba-lectura/*.txt") }).withPropertyName("localLabels")
+    val shared = rootProject.layout.projectDirectory.dir("../shared-tests")
+    systemProperty("sharedTests", shared.asFile.absolutePath)
+    inputs.dir(shared).withPropertyName("sharedTests")
 }

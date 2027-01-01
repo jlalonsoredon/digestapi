@@ -1,0 +1,15 @@
+[
+  { "text": "Azúcar", "key": "azucar", "nameKey": "azucar" },
+  { "text": "  Extracto   RARO ", "key": "extracto raro", "nameKey": "extracto raro" },
+  { "text": "Piñón", "key": "pinon", "nameKey": "pinon" },
+  { "text": "E-322", "key": "e 322", "nameKey": "e 322" },
+  { "text": "aceite de oliva (5 %)", "key": "aceite de oliva 5", "nameKey": "aceite de oliva" },
+  { "text": "aceite de oliva 5,5%", "key": "aceite de oliva 5 5", "nameKey": "aceite de oliva" },
+  { "text": "cacao (MÍN. 70 %)", "key": "cacao min 70", "nameKey": "cacao" },
+  { "text": "cacao max 3.5 %", "key": "cacao max 3 5", "nameKey": "cacao" },
+  { "text": "(5 %)", "key": "5", "nameKey": "" },
+  { "text": "mezcla, rara", "key": "mezcla rara", "nameKey": "mezcla rara" },
+  { "text": "vitamina B12", "key": "vitamina b12", "nameKey": "vitamina b12" },
+  { "text": "***", "key": "", "nameKey": "" },
+  { "text": "Crème brûlée", "key": "creme brulee", "nameKey": "creme brulee" }
+]

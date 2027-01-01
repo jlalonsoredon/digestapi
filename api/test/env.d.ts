@@ -1,6 +1,8 @@
 declare namespace Cloudflare {
-  // eslint-disable-next-line @typescript-eslint/no-empty-object-type -- es la forma de dar su tipo a `env`
-  interface Env extends ServerEnv {}
+  interface Env extends ServerEnv {
+    TEST_MIGRATIONS: import("cloudflare:test").D1Migration[];
+    TEST_CATALOG: string;
+  }
   interface GlobalProps {
     mainModule: typeof import("../src/index");
   }

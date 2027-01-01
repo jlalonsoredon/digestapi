@@ -38,3 +38,17 @@ it("las pruebas y la producción no comparten nada", () => {
 it("la configuración no lleva claves ni datos de la cuenta", () => {
   expect(source).not.toMatch(/account_id|secret|token|api_key|[0-9a-f]{32}|\.workers\.dev/i);
 });
+
+it("los límites son los mismos en todas partes, y sin cifrar solo se admite en local", () => {
+  const limits = {
+    products: { requests: 60, seconds: 60 },
+    ingredientSearch: { requests: 60, seconds: 60 },
+    ingredientDownload: { requests: 10, seconds: 3600 },
+    wrongKey: { requests: 10, seconds: 60 },
+  };
+  expect(targets.map((target) => target.vars)).toEqual([
+    { ALLOW_HTTP: true, LIMITS: limits },
+    { ALLOW_HTTP: false, LIMITS: limits },
+    { ALLOW_HTTP: false, LIMITS: limits },
+  ]);
+});

@@ -19,39 +19,39 @@ campo son las de `data-model.md`. Cada prueba se ejecuta y se ve fallar antes de
 
 ## Fase 2: Base común
 
-- [ ] T004 [P] Casos inventados de códigos, nombres y alérgenos en duda en `shared-tests/barcodes.json`, `shared-tests/names.json` y
+- [x] T004 [P] Casos inventados de códigos, nombres y alérgenos en duda en `shared-tests/barcodes.json`, `shared-tests/names.json` y
   `shared-tests/doubts.json`, y prueba de que la app ya los cumple en `DT/SharedCasesTest.kt`
-- [ ] T005 [P] Pruebas de códigos y nombres con esos casos en `ST/domain/barcode.test.ts` y `ST/domain/names.test.ts`
-- [ ] T006 Códigos y nombres en `S/domain/barcode.ts` y `S/domain/names.ts`, según `data-model.md`, `Product.barcode`,
+- [x] T005 [P] Pruebas de códigos y nombres con esos casos en `ST/domain/barcode.test.ts` y `ST/domain/names.test.ts`
+- [x] T006 Códigos y nombres en `S/domain/barcode.ts` y `S/domain/names.ts`, según `data-model.md`, `Product.barcode`,
   `VersionItem.key` y `VersionItem.nameKey`
-- [ ] T007 Pruebas del esquema en `ST/storage/migrations.test.ts`: se crea desde cero y cada restricción rechaza lo que debe
-- [ ] T008 Esquema en `api/migrations/0001_initial.sql`, según `data-model.md`, todas las tablas de «Servidor (D1)»
+- [x] T007 Pruebas del esquema en `ST/storage/migrations.test.ts`: se crea desde cero y cada restricción rechaza lo que debe
+- [x] T008 Esquema en `api/migrations/0001_initial.sql`, según `data-model.md`, todas las tablas de «Servidor (D1)»
 
 ## Fase 3: Historia 6 - Claves y límites, en el servidor (P1)
 
 **Prueba independiente**: cada operación sin clave, con cada tipo y con una anulada; superar cada límite.
 
-- [ ] T009 [P] [H6] Pruebas de claves (criterios 4 y 5, RF-020) en `ST/http/keys.test.ts`
-- [ ] T010 [P] [H6] Pruebas del contador en `ST/http/limits.test.ts`: cifras de RF-023, espera, ventana, IPv6, borrado y que la clave de
+- [x] T009 [P] [H6] Pruebas de claves (criterios 4 y 5, RF-020) en `ST/http/keys.test.ts`
+- [x] T010 [P] [H6] Pruebas del contador en `ST/http/limits.test.ts`: cifras de RF-023, espera, ventana, IPv6, borrado y que la clave de
   escritura correcta no cuenta (RF-024 y RF-025)
-- [ ] T011 [H6] Claves en `S/http/keys.ts` y `S/storage/keys.ts`, según `data-model.md`, `ApiKey.hash`, `ApiKey.type` y
+- [x] T011 [H6] Claves en `S/http/keys.ts` y `S/storage/keys.ts`, según `data-model.md`, `ApiKey.hash`, `ApiKey.type` y
   `ApiKey.revokedAt`
-- [ ] T012 [H6] Contador en `S/http/limits.ts`, con las cifras en `api/wrangler.jsonc`
-- [ ] T013 [H6] Pruebas y código de las rutas, los errores del contrato y el rechazo sin cifrar (RF-010 y RF-026) en
+- [x] T012 [H6] Contador en `S/http/limits.ts`, con las cifras en `api/wrangler.jsonc`
+- [x] T013 [H6] Pruebas y código de las rutas, los errores del contrato y el rechazo sin cifrar (RF-010 y RF-026) en
   `ST/http/router.test.ts`, `S/http/router.ts`, `S/http/responses.ts` y `S/index.ts`
-- [ ] T014 [H6] Script para crear y anular claves en `api/scripts/keys.mjs`, con prueba en `ST/scripts/keys.test.ts`: enseña la clave una
+- [x] T014 [H6] Script para crear y anular claves en `api/scripts/keys.mjs`, con prueba en `ST/scripts/keys.test.ts`: enseña la clave una
   vez y no la escribe en ningún fichero
 
 ## Fase 4: Historia 3 - Ingredientes (P1)
 
 **Prueba independiente**: buscar por nombre y por sinónimo, descargar y comprobar que coinciden.
 
-- [ ] T015 [P] [H3] Pruebas de la carga del catálogo en `ST/scripts/catalog.test.ts`: 6.901 ingredientes y 9.822 nombres si está
+- [x] T015 [P] [H3] Pruebas de la carga del catálogo en `ST/scripts/catalog.test.ts`: 6.901 ingredientes y 9.822 nombres si está
   `datos/`, y una tabla inventada siempre
-- [ ] T016 [H3] Carga en `api/scripts/catalog.mjs`, que deja el SQL y el fichero de descarga fuera del repositorio, según
+- [x] T016 [H3] Carga en `api/scripts/catalog.mjs`, que deja el SQL y el fichero de descarga fuera del repositorio, según
   `data-model.md`, `Ingredient.id`, `Ingredient.kind`, `CatalogName.key` y `CatalogName.ingredientId`
-- [ ] T017 [P] [H3] Pruebas de búsqueda y descarga (criterios 1 a 7, CE-006) en `ST/http/ingredients.test.ts`
-- [ ] T018 [H3] Búsqueda y descarga en `S/storage/ingredients.ts` y `S/http/ingredients.ts`, según `data-model.md`,
+- [x] T017 [P] [H3] Pruebas de búsqueda y descarga (criterios 1 a 7, CE-006) en `ST/http/ingredients.test.ts`
+- [x] T018 [H3] Búsqueda y descarga en `S/storage/ingredients.ts` y `S/http/ingredients.ts`, según `data-model.md`,
   `Ingredient.allergens`, `Ingredient.visible` y `TableState`
 
 ## Fase 5: Historias 1 y 2 - Recibir y consultar, en el servidor (P1)

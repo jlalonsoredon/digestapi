@@ -1,0 +1,17 @@
+[
+  { "written": "8412345678905", "barcode": "8412345678905" },
+  { "written": "96385074", "barcode": "96385074" },
+  { "written": " 8 412345 678905 ", "barcode": "8412345678905" },
+  { "written": "012345000065", "barcode": "0012345000065" },
+  { "written": "0012345000065", "barcode": "0012345000065" },
+  { "written": "8412345678906", "error": "WrongCheckDigit" },
+  { "written": "96385075", "error": "WrongCheckDigit" },
+  { "written": "2000000000015", "error": "StoreInternal" },
+  { "written": "20123451", "error": "StoreInternal" },
+  { "written": "01234565", "error": "StoreInternal" },
+  { "written": "", "error": "NotAProductCode" },
+  { "written": "123", "error": "NotAProductCode" },
+  { "written": "84123456789051", "error": "NotAProductCode" },
+  { "written": "84123A5678905", "error": "NotAProductCode" },
+  { "written": "٨٤١٢٣٤٥٦٧٨٩٠٥", "error": "NotAProductCode" }
+]

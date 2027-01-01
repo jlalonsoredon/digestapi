@@ -1,0 +1,2 @@
+# Copiar como .dev.vars para el servidor local. En Cloudflare se pone con «wrangler secret put IP_SALT».
+IP_SALT=cualquier-texto-largo-para-pruebas

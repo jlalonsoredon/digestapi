@@ -1,0 +1,29 @@
+const WORD = /[\p{L}\p{M}\p{N}]+/gu;
+const PERCENTAGE = /\(?[ \t\n\v\f\r]*(?:(?:m[ií]n|m[aá]x)\.?[ \t\n\v\f\r]*)?\d+(?:[.,]\d+)?[ \t\n\v\f\r]*%[ \t\n\v\f\r]*\)?/giu;
+
+export interface Word {
+  /** En minúsculas y sin tildes. */
+  key: string;
+  start: number;
+  end: number;
+}
+
+export function wordsOf(text: string): Word[] {
+  return [...text.matchAll(WORD)].map((match) => ({
+    key: match[0].normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase(),
+    start: match.index,
+    end: match.index + match[0].length,
+  }));
+}
+
+/** Forma con la que se comparan los nombres. */
+export function searchKey(text: string): string {
+  return wordsOf(text)
+    .map((word) => word.key)
+    .join(" ");
+}
+
+/** La misma, sin porcentajes. */
+export function nameKey(text: string): string {
+  return searchKey(text.replace(PERCENTAGE, " "));
+}

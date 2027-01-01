@@ -1,0 +1,47 @@
+{
+  "catalog": [
+    { "id": "en:sugar", "names": ["Azúcar"], "allergens": [] },
+    { "id": "en:soya-lecithin", "names": ["Lecitina de soja", "E322 de soja"], "allergens": ["SOY"] },
+    { "id": "en:milk", "names": ["Leche"], "allergens": ["MILK"] },
+    { "id": "en:salt", "names": ["Sal"], "allergens": [] },
+    { "id": "en:raro-sweet", "names": ["Lacto dulce suave"], "allergens": [] },
+    { "id": "en:surimi", "names": ["Surimi"], "allergens": ["FISH", "EGG"] },
+    { "id": "en:shared-main", "names": ["Nombre común"], "allergens": [] },
+    { "id": "en:shared-other", "names": ["Otro principal", "Nombre común"], "allergens": [] }
+  ],
+  "synonyms": [
+    { "name": "Lecitex", "ingredientId": "en:soya-lecithin" },
+    { "name": "Lacto", "ingredientId": "en:milk" },
+    { "name": "Dulzor", "ingredientId": "en:sugar" },
+    { "name": "mezcla, rara", "ingredientId": "en:milk" },
+    { "name": "Barrita", "ingredientId": "en:surimi" }
+  ],
+  "cases": [
+    { "about": "sin sinónimos", "items": ["Azúcar", "Lecitina de soja"], "contains": [],
+      "links": ["en:sugar", "en:soya-lecithin"], "doubts": [] },
+    { "about": "nombre entero", "items": ["LECITEX (2 %)"], "contains": [],
+      "links": ["en:soya-lecithin"], "doubts": ["SOY lecitex"] },
+    { "about": "ya marcado", "items": ["Lecitex"], "contains": ["SOY"],
+      "links": ["en:soya-lecithin"], "doubts": [] },
+    { "about": "dentro de un nombre más largo", "items": ["polvo de lacto fino"], "contains": ["SOY"],
+      "links": [null], "doubts": ["MILK lacto"] },
+    { "about": "vale el nombre más largo", "items": ["Lacto dulce suave"], "contains": [],
+      "links": ["en:raro-sweet"], "doubts": [] },
+    { "about": "el más largo también dentro de otro", "items": ["polvo de lacto dulce suave"], "contains": [],
+      "links": [null], "doubts": [] },
+    { "about": "no es parte de una palabra", "items": ["lactosuero", "lecitexa"], "contains": [],
+      "links": [null, null], "doubts": [] },
+    { "about": "con un signo en medio", "items": ["mezcla, rara"], "contains": [],
+      "links": ["en:milk"], "doubts": ["MILK mezcla rara"] },
+    { "about": "un signo separa palabras de dentro", "items": ["polvo de mezcla, rara"], "contains": [],
+      "links": [null], "doubts": [] },
+    { "about": "sinónimo sin alérgenos", "items": ["Dulzor"], "contains": [],
+      "links": ["en:sugar"], "doubts": [] },
+    { "about": "varios alérgenos, uno marcado", "items": ["Barrita", "barrita (3 %)"], "contains": ["FISH"],
+      "links": ["en:surimi", "en:surimi"], "doubts": ["EGG barrita"] },
+    { "about": "el nombre de un alérgeno tapa", "items": ["frutos secos lacto"], "contains": [],
+      "links": [null], "doubts": ["MILK lacto"] },
+    { "about": "nombre de dos ingredientes, vale el principal", "items": ["Nombre común"], "contains": [],
+      "links": ["en:shared-main"], "doubts": [] }
+  ]
+}
