@@ -94,7 +94,7 @@ class BackupScreenTest {
     }
 
     private fun start() {
-        val services = CaptureServices(drafts, products, BackupStore(database, photos), SynonymStore(database), photos, null, FakeCameras(), FakeOff()) { smallTable() }
+        val services = CaptureServices(drafts, products, BackupStore(database, photos), SynonymStore(database), photos, null, FakeCameras(), FakeOff(), fakeSync(database, photos)) { smallTable() }
         val started = CaptureViewModel(services).also { model = it }
         compose.setContent {
             WithoutKeyboard { CompositionLocalProvider(LocalActivityResultRegistryOwner provides picker) { CaptureTheme { CaptureApp(started, services) } } }

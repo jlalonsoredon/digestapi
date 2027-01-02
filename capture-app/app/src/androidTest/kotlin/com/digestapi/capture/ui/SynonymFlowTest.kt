@@ -77,7 +77,7 @@ class SynonymFlowTest {
 
     private fun start() {
         val services =
-            CaptureServices(drafts, products, BackupStore(database, photos), synonyms, photos, null, FakeCameras(), FakeOff()) { smallTable() }
+            CaptureServices(drafts, products, BackupStore(database, photos), synonyms, photos, null, FakeCameras(), FakeOff(), fakeSync(database, photos)) { smallTable() }
         val started = CaptureViewModel(services).also { model = it }
         compose.setContent { WithoutKeyboard { CaptureTheme { CaptureApp(started, services) } } }
     }

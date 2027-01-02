@@ -9,6 +9,7 @@ import androidx.room3.PrimaryKey
 import androidx.room3.Query
 import androidx.room3.Relation
 import androidx.room3.Transaction
+import com.digestapi.capture.domain.Change
 import kotlinx.coroutines.flow.Flow
 
 /** Fecha de la última copia terminada. Una sola fila. */
@@ -88,10 +89,21 @@ interface BackupDao : SynonymDao {
         }
         if (existing.isEmpty() && added.isNotEmpty()) finished(BackupStateRow(1, copiedAt))
         val barcodes = added.map { it.product.barcode }.toSet()
-        changeSynonyms(relinker) { insertSynonyms(missing(it)) }
+        changeSynonyms(relinker) { saved ->
+            val names = missing(saved)
+            insertSynonyms(names)
+            enqueue(names.map { Change.SynonymSaved(it.toSynonym()).toRow() })
+        }
         val kept = savedSynonyms().associate { it.name to it.ingredientId }
         val same = copy.synonyms.filter { kept[it.name] == it.ingredientId }.map { it.name }.toSet()
-        insertChecks(copy.checks.filter { it.barcode in barcodes && it.synonym in same })
+        val products = added.map { it.toProduct() }
+        enqueue(products.flatMap { product -> product.versions.map { Change.VersionAdded(it.barcode, it.number).toRow() } })
+        enqueue(products.mapNotNull { product -> product.withdrawal?.let { Change.Withdrawn(product.barcode, it).toRow() } })
+        val checks = copy.checks.filter { it.barcode in barcodes && it.synonym in same }
+        insertChecks(checks)
+        // Las que se dieron por buenas al aprobar van con su versión.
+        val approved = products.flatMap { it.versions }.map { Triple(it.barcode.value, it.number, it.approvedAt.toEpochMilli()) }.toSet()
+        enqueue(checks.filter { Triple(it.barcode, it.number, it.checkedAt) !in approved }.map { Change.Checked(it.toCheck()).toRow() })
         return barcodes
     }
 }

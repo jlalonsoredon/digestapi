@@ -1,13 +1,19 @@
 # Digestapi
 
 Base de datos propia de productos con sus ingredientes, para los que no los tienen en
-[Open Food Facts](https://world.openfoodfacts.org/). Tendrá una app de captura, que leerá el código de barras y la
+[Open Food Facts](https://world.openfoodfacts.org/). Tiene una app de captura, que lee el código de barras y la
 etiqueta, y una API que consultará Digestario, un diario de alimentos y molestias digestivas.
 
 ## Estado
 
-En definición: todavía no hay especificaciones ni código. La app de captura será para Android, en Kotlin, y la API, en
-TypeScript sobre Cloudflare Workers. El punto de partida está en [`INICIO.md`](INICIO.md).
+En desarrollo, sin publicar todavía. El punto de partida está en [`INICIO.md`](INICIO.md).
+
+| Carpeta | Qué es | Cómo probarlo |
+|---|---|---|
+| `capture-app/` | App de captura para Android, en Kotlin | [Guía](specs/002-captura-movil/quickstart.md) |
+| `api/` | API en TypeScript sobre Cloudflare Workers | [Guía](specs/003-api-envio-consulta/quickstart.md) |
+
+Las especificaciones están en `specs/`.
 
 ## Desarrollo
 

@@ -125,11 +125,11 @@ private const val SCREEN_SIDE = 1200
 
 /** Pregunta que hay que contestar para seguir. Sin [onNo], solo informa. */
 @Composable
-fun Question(title: String, detail: String, yes: String, onYes: () -> Unit, onNo: (() -> Unit)?, onDismiss: () -> Unit) {
+fun Question(title: String, detail: String, yes: String, onYes: () -> Unit, onNo: (() -> Unit)?, onDismiss: () -> Unit, no: String = stringResource(R.string.cancel)) {
     AlertDialog(
         onDismiss,
         confirmButton = { DialogButton(yes, onYes) },
-        dismissButton = onNo?.let { { DialogButton(stringResource(R.string.cancel), it) } },
+        dismissButton = onNo?.let { { DialogButton(no, it) } },
         title = { Text(title, style = MaterialTheme.typography.headlineSmall) },
         text = { Text(detail, style = MaterialTheme.typography.bodyLarge) },
     )

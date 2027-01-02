@@ -2,6 +2,7 @@ package com.digestapi.capture.storage
 
 import android.content.Context
 import androidx.room3.AutoMigration
+import androidx.room3.ColumnInfo
 import androidx.room3.Dao
 import androidx.room3.Database
 import androidx.room3.Embedded
@@ -15,6 +16,7 @@ import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.room3.Transaction
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.digestapi.capture.domain.BaseStatus
 import com.digestapi.capture.domain.Allergen
 import com.digestapi.capture.domain.OffStatus
 import com.digestapi.capture.domain.ReadState
@@ -43,6 +45,7 @@ data class DraftRow(
     val containsState: AnswerState?,
     val tracesState: AnswerState?,
     val offStatus: OffStatus,
+    @ColumnInfo(defaultValue = "UNCHECKED") val baseStatus: BaseStatus,
 )
 
 @Entity(
@@ -121,16 +124,20 @@ interface DraftDao {
     entities = [
         DraftRow::class, DraftPhotoRow::class, DraftItemRow::class, DraftAllergenRow::class,
         ProductRow::class, VersionRow::class, VersionItemRow::class, VersionAllergenRow::class, VersionPhotoRow::class, ReviewerRow::class,
-        BackupStateRow::class, SynonymRow::class, AllergenCheckRow::class,
+        BackupStateRow::class, SynonymRow::class, AllergenCheckRow::class, OutgoingRow::class, SettingsRow::class,
     ],
-    version = 4,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
+    version = 5,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5, spec = QueueApproved::class),
+    ],
 )
 abstract class CaptureDatabase : RoomDatabase() {
     abstract fun drafts(): DraftDao
     abstract fun products(): ProductDao
     abstract fun backups(): BackupDao
     abstract fun synonyms(): SynonymDao
+    abstract fun outgoing(): OutgoingDao
 
     companion object {
         fun open(context: Context, name: String = "capture.db"): CaptureDatabase =

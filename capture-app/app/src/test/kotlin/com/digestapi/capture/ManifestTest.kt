@@ -16,12 +16,15 @@ class ManifestTest {
     fun `solo pide los permisos previstos`() {
         val nodes = manifest.getElementsByTagName("uses-permission")
         val asked = (0 until nodes.length).map { (nodes.item(it) as Element).getAttribute("android:name") }.toSet()
-        // ML Kit necesita ver el estado de la red. El último solo vale dentro de la propia app.
+        // ML Kit y los envíos necesitan ver el estado de la red. Para enviar con la app cerrada hace falta seguir despierto y arrancar con el
+        // móvil. El último solo vale dentro de la propia app.
         assertEquals(
             setOf(
                 "android.permission.CAMERA",
                 "android.permission.INTERNET",
                 "android.permission.ACCESS_NETWORK_STATE",
+                "android.permission.WAKE_LOCK",
+                "android.permission.RECEIVE_BOOT_COMPLETED",
                 "com.digestapi.capture.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
             ),
             asked,

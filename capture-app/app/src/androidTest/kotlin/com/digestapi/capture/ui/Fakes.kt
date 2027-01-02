@@ -14,12 +14,25 @@ import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.lifecycle.viewModelScope
 import com.digestapi.capture.camera.CameraPermission
 import com.digestapi.capture.camera.Cameras
+import com.digestapi.capture.SyncServices
 import com.digestapi.capture.domain.Barcode
 import com.digestapi.capture.domain.IngredientTable
 import com.digestapi.capture.domain.Sharpness
 import com.digestapi.capture.network.OffLookup
 import com.digestapi.capture.network.OffResult
+import com.digestapi.capture.storage.CaptureDatabase
+import com.digestapi.capture.storage.OutgoingStore
+import com.digestapi.capture.storage.PhotoStore
+import com.digestapi.capture.sync.Connection
+import com.digestapi.capture.sync.FakeServer
+import com.digestapi.capture.sync.KeyVault
+import com.digestapi.capture.sync.Sender
+import com.digestapi.capture.sync.TableFile
 import java.io.File
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.Flow
+import java.util.UUID
+import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
@@ -108,4 +121,18 @@ internal class FakeOff(var result: OffResult = OffResult.Unknown) : OffLookup {
         hold?.await()
         return result
     }
+}
+
+/** Sin clave y con una wifi. Nada se envía solo: las pruebas llaman a [SyncServices.sender] cuando quieren. */
+internal fun fakeSync(
+    database: CaptureDatabase,
+    photos: PhotoStore,
+    server: FakeServer = FakeServer(),
+    connection: Flow<Connection> = flowOf(Connection.WIFI),
+    schedule: (Boolean) -> Unit = {},
+): SyncServices {
+    val outgoing = OutgoingStore(database)
+    val folder = InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+    val keys = KeyVault(File(folder, "clave-${UUID.randomUUID()}"), "prueba-pantallas")
+    return SyncServices(outgoing, keys, server, Sender(outgoing, keys, server, photos), connection, TableFile(File(folder, "tabla-${UUID.randomUUID()}")), schedule)
 }

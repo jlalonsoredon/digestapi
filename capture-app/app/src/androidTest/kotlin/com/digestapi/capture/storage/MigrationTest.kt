@@ -3,7 +3,13 @@ package com.digestapi.capture.storage
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import androidx.test.platform.app.InstrumentationRegistry
+import com.digestapi.capture.domain.Allergen
+import com.digestapi.capture.domain.AllergenCheck
 import com.digestapi.capture.domain.Barcode
+import com.digestapi.capture.domain.Change
+import com.digestapi.capture.domain.Synonym
+import com.digestapi.capture.domain.Withdrawal
+import java.time.Instant
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -36,6 +42,7 @@ class MigrationTest {
             schema.getJSONArray("entities").objects().forEach { entity ->
                 val table = entity.getString("tableName")
                 connection.execSQL(entity.getString("createSql").replace("\${TABLE_NAME}", table))
+                entity.optJSONArray("indices")?.objects()?.forEach { connection.execSQL(it.getString("createSql").replace("\${TABLE_NAME}", table)) }
             }
             val setup = schema.getJSONArray("setupQueries")
             repeat(setup.length()) { connection.execSQL(setup.getString(it)) }
@@ -101,6 +108,47 @@ class MigrationTest {
             assertEquals(2000L, BackupStore(database, photos).lastBackup.first()?.toEpochMilli())
             assertEquals(emptyList(), SynonymStore(database).synonyms.first())
             assertEquals(emptyList(), SynonymStore(database).checks.first())
+        } finally {
+            database.close()
+        }
+    }
+
+    @Test
+    fun deLa4ALa5SeApuntaTodoLoAprobadoEnSuOrden() = runBlocking {
+        fun version(barcode: String, number: Int, reason: String, at: Int) =
+            "INSERT INTO version VALUES ('$barcode', $number, 'Pan', '', 'sal', '$reason', 'Ana', $at, 't', 'UNCHECKED', 'UNCHECKED')"
+        create(
+            4,
+            "INSERT INTO product VALUES ('8412345678905', NULL, NULL)",
+            "INSERT INTO product VALUES ('96385074', 7000, 'Ya no se vende')",
+            // Con el reloj del móvil cambiado: manda el número.
+            version("8412345678905", 1, "FIRST", 3000),
+            version("8412345678905", 2, "ERROR_FIXED", 1000),
+            version("96385074", 1, "FIRST", 2000),
+            "INSERT INTO version_photo VALUES ('8412345678905', 1, 1, 'a.jpg', '00')",
+            "INSERT INTO version_photo VALUES ('8412345678905', 2, 1, 'b.jpg', '00')",
+            "INSERT INTO version_photo VALUES ('96385074', 1, 1, 'c.jpg', '00')",
+            "INSERT INTO synonym VALUES ('raro', 'Raro', 'en:soya', 4000)",
+            // El primero se dio por bueno al aprobar y va con su versión.
+            "INSERT INTO allergen_check VALUES ('8412345678905', 1, 'SOY', 'raro', 'Ana', 3000)",
+            "INSERT INTO allergen_check VALUES ('8412345678905', 2, 'SOY', 'raro', 'Ana', 6000)",
+        )
+        val database = CaptureDatabase.open(context, name)
+        try {
+            val bread = Barcode.restore("8412345678905")
+            val soup = Barcode.restore("96385074")
+            val changes = OutgoingStore(database).changes.first()
+            assertEquals(
+                listOf(
+                    Change.SynonymSaved(Synonym("Raro", "en:soya", Instant.ofEpochMilli(4000))),
+                    Change.VersionAdded(bread, 1), Change.VersionAdded(bread, 2), Change.VersionAdded(soup, 1),
+                    Change.Withdrawn(soup, Withdrawal(Instant.ofEpochMilli(7000), "Ya no se vende")),
+                    Change.Checked(AllergenCheck(bread, 2, Allergen.SOY, "raro", "Ana", Instant.ofEpochMilli(6000))),
+                ),
+                changes.map { it.change },
+            )
+            assertEquals(6, changes.map { it.id }.toSet().size)
+            assertEquals(false, OutgoingStore(database).wifiOnly.first())
         } finally {
             database.close()
         }

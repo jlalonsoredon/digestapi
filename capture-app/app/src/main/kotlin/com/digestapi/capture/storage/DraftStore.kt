@@ -59,6 +59,7 @@ internal fun DraftRows.toDraft(): Draft {
         traces = answer(draft.tracesState, Place.TRACES),
         confirmed = confirmed,
         offStatus = draft.offStatus,
+        baseStatus = draft.baseStatus,
     )
 }
 
@@ -67,7 +68,7 @@ internal fun Draft.toRows(): DraftRows {
     val row = DraftRow(
         code, createdAt.toEpochMilli(), reason, baseVersion, name, brand, text, textEdited, itemsEdited,
         Step.TEXT in confirmed, Step.LIST in confirmed, Step.CONTAINS in confirmed, Step.TRACES in confirmed,
-        contains?.state, traces?.state, offStatus,
+        contains?.state, traces?.state, offStatus, baseStatus,
     )
     return DraftRows(
         row,

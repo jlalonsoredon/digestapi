@@ -18,6 +18,7 @@
     <string name="blurry">Borrosa</string>
     <string name="today_at">Hoy, %s</string>
     <string name="yesterday_at">Ayer, %s</string>
+    <string name="on_day">el %s</string>
     <string name="close">Cerrar</string>
     <string name="cancel">Cancelar</string>
     <string name="proceed">Seguir</string>
@@ -38,9 +39,9 @@
     <string name="code_unknown_detail">Debe tener 8, 12 o 13 cifras.</string>
 
     <string name="permission_title">La cámara hace falta para leer el código y fotografiar la etiqueta.</string>
-    <string name="permission_detail">Las fotos no salen del móvil.</string>
+    <string name="permission_detail">Las fotos solo se envían a tu servidor privado. Digestario no las recibe.</string>
     <string name="permission_photo_title">Sin foto no se puede capturar.</string>
-    <string name="permission_photo_detail">La foto es la prueba de lo que pone en la etiqueta. No sale del móvil.</string>
+    <string name="permission_photo_detail">La foto es la prueba de lo que pone en la etiqueta. Solo se envía a tu servidor privado. Digestario no la recibe.</string>
     <string name="permission_ask">Dar permiso</string>
 
     <string name="photo_title">Fotografía los ingredientes</string>
@@ -313,6 +314,141 @@
     <string name="doubt_hint">Mira la foto. Si falta, corrígelo con una versión nueva.</string>
     <string name="doubt_accept">Está bien así</string>
 
+    <string name="settings">Ajustes</string>
+    <string name="key_title">Clave del servidor</string>
+    <string name="key_intro">Con ella, lo que apruebes se envía solo. Sin ella puedes capturar y aprobar, pero no se sabe si un producto ya está en la base.</string>
+    <string name="key_field">Clave de escritura</string>
+    <string name="key_paste">Pegar</string>
+    <string name="key_private">Se guarda cifrada en este móvil y no se vuelve a enseñar entera.</string>
+    <string name="key_save">Comprobar y guardar</string>
+    <string name="key_checking">Comprobando…</string>
+    <string name="key_works">La clave funciona</string>
+    <string name="key_ending">Termina en %1$s · comprobada %2$s</string>
+    <string name="key_change">Cambiar</string>
+    <string name="key_other">Poner otra clave</string>
+    <string name="key_refused">El servidor ya no acepta la clave.</string>
+    <string name="key_refused_detail">Los envíos están parados. No se ha perdido nada.</string>
+    <string name="key_not_a_key">Eso no es una clave.</string>
+    <string name="key_not_a_key_detail">Cópiala entera, sin espacios.</string>
+    <string name="key_unknown">El servidor no reconoce esa clave.</string>
+    <string name="key_unknown_detail">Puede estar mal copiada o anulada. No se ha guardado.</string>
+    <string name="key_wrong_type">Esa es la clave de consulta.</string>
+    <string name="key_wrong_type_detail">La app necesita la de escritura. No se ha guardado.</string>
+    <string name="key_no_network">No hay conexión con el servidor.</string>
+    <string name="key_no_network_detail">No se ha guardado. Prueba otra vez cuando tengas conexión.</string>
+    <string name="key_server_failed">El servidor no ha podido comprobarla.</string>
+    <string name="key_server_failed_detail">No se ha guardado. Prueba otra vez dentro de un rato.</string>
+    <string name="key_no_address">Esta instalación no tiene la dirección del servidor.</string>
+    <string name="key_no_address_detail">Hay que ponerla al compilar la app.</string>
+    <string name="wifi_only">Enviar solo con wifi</string>
+    <string name="wifi_only_detail">Al escanear se consulta la base también con datos móviles.</string>
+    <string name="alias_none">Sin escribir</string>
+    <string name="table">Tabla de ingredientes</string>
+    <plurals name="table_count">
+        <item quantity="one">%s ingrediente</item>
+        <item quantity="many">%s ingredientes</item>
+        <item quantity="other">%s ingredientes</item>
+    </plurals>
+    <string name="table_updated">Actualizada %s. Se pone al día sola.</string>
+    <string name="table_included">La que va dentro de la app.</string>
+
+    <string name="outgoing">Envíos</string>
+    <string name="queue_empty">Todo enviado</string>
+    <plurals name="queue_count">
+        <item quantity="one">%d cambio sin enviar</item>
+        <item quantity="many">%d cambios sin enviar</item>
+        <item quantity="other">%d cambios sin enviar</item>
+    </plurals>
+    <string name="queue_none">Nada pendiente en este móvil</string>
+    <plurals name="queue_in_server">
+        <item quantity="one">%d producto en el servidor</item>
+        <item quantity="many">%d productos en el servidor</item>
+        <item quantity="other">%d productos en el servidor</item>
+    </plurals>
+    <plurals name="queue_sent">
+        <item quantity="one">%d producto enviado</item>
+        <item quantity="many">%d productos enviados</item>
+        <item quantity="other">%d productos enviados</item>
+    </plurals>
+    <plurals name="queue_decide">
+        <item quantity="one">Uno necesita que decidas</item>
+        <item quantity="many">%d necesitan que decidas</item>
+        <item quantity="other">%d necesitan que decidas</item>
+    </plurals>
+    <string name="queue_key_refused">El servidor ya no acepta la clave</string>
+    <string name="queue_two">%1$s · %2$s</string>
+    <string name="outgoing_decide">Necesita que decidas</string>
+    <string name="outgoing_failed">No se ha podido enviar</string>
+    <string name="outgoing_waiting">En espera</string>
+    <string name="outgoing_none">No queda nada por enviar.</string>
+    <string name="outgoing_refused_detail">Puedes seguir capturando y aprobando. Se enviará todo, en orden, cuando pongas una clave que valga.</string>
+    <string name="retry">Reintentar ahora</string>
+    <string name="waiting_wifi">esperando wifi</string>
+    <string name="waiting_network">sin conexión</string>
+    <string name="change_approved">Aprobado %s</string>
+    <string name="change_withdrawn">Retirado %s</string>
+    <string name="change_recovered">Recuperado</string>
+    <string name="change_checked">Duda revisada %s</string>
+    <string name="change_synonym">«%1$s» es «%2$s»</string>
+    <string name="change_synonym_saved">Sinónimo</string>
+    <string name="change_synonym_undone">Sinónimo deshecho</string>
+    <string name="problem_at">%1$s: %2$s</string>
+    <string name="problem_no_address">esta instalación no tiene la dirección del servidor.</string>
+    <string name="problem_network">sin conexión con el servidor. Se reintenta solo.</string>
+    <string name="problem_server">el servidor ha fallado. Se reintenta solo.</string>
+    <string name="problem_too_many">demasiadas peticiones seguidas. Se reintenta solo.</string>
+    <string name="problem_photo">no se ha podido mandar una foto. Se reintenta solo.</string>
+    <string name="problem_rejected">el servidor no lo acepta: %s.</string>
+    <string name="problem_rejected_unknown">el servidor no lo acepta.</string>
+    <string name="problem_newer">El servidor ya tiene otra versión</string>
+    <string name="problem_withdrawn">Está retirado en el servidor</string>
+    <string name="problem_synonym">En el servidor ya es «%s»</string>
+
     <string name="save_failed">No se ha podido guardar.</string>
     <string name="save_failed_detail">Puede que no quede espacio en el móvil. Libera algo y prueba otra vez.</string>
+
+    <string name="base_checking">Mirando en nuestra base…</string>
+    <string name="base_found">Ya está en la base, no hay que hacer nada</string>
+    <string name="base_version">Versión %1$d · revisada el %2$s</string>
+    <string name="base_only_if">Solo si hace falta</string>
+    <string name="base_fix_detail">El dato guardado estaba mal</string>
+    <string name="base_withdrawn">Este producto está retirado en la base.</string>
+    <string name="base_withdrawn_effect">Mientras siga retirado, Digestario solo recibe que lo está, no sus ingredientes.</string>
+    <string name="base_recover_detail">Al recuperarlo vuelve a valer su última versión, la %1$d, revisada el %2$s. Si la etiqueta ha cambiado, después puedes hacer otra.</string>
+    <string name="base_bring_failed">No se ha podido traer de la base.</string>
+    <string name="base_bring_failed_detail">No ha cambiado nada. Prueba otra vez cuando tengas conexión.</string>
+    <string name="base_no_connection">Hace falta conexión para comparar.</string>
+    <string name="base_no_connection_detail">No se pierde nada: puedes decidirlo después.</string>
+    <string name="base_retry">Probar otra vez</string>
+    <string name="base_present_badge">Ya está en la base</string>
+    <string name="base_unchecked_badge">Sin comprobar en la base</string>
+    <string name="base_draft">Este borrador ya estaba en la base</string>
+    <string name="base_draft_detail">Lo capturaste sin conexión. La base tiene la versión %1$d, revisada el %2$s.</string>
+    <string name="base_same">Si los datos son los mismos</string>
+    <string name="base_delete">Borrar el borrador</string>
+    <string name="base_delete_detail">La versión de la base no cambia</string>
+    <string name="base_continue">Si quieres hacer la versión %d</string>
+    <string name="base_later">Decidirlo más tarde</string>
+
+    <string name="conflict_title">La base ya tiene otra versión</string>
+    <string name="conflict_withdrawn">En la base está retirado</string>
+    <string name="conflict_detail">El envío está parado. Compáralas y decide. Para enviarla, elige antes el motivo.</string>
+    <string name="conflict_theirs">En la base, versión %d</string>
+    <string name="conflict_mine">En este móvil, sin enviar</string>
+    <string name="conflict_why">¿Por qué es distinta la tuya?</string>
+    <string name="conflict_changed">Cambió la etiqueta</string>
+    <string name="conflict_send">Enviarla como versión %d</string>
+    <string name="conflict_recover">Recuperarlo y enviarla como versión %d</string>
+    <string name="conflict_keep">No enviarla</string>
+    <string name="conflict_delete_title">¿Borrar tu versión?</string>
+    <string name="conflict_delete_detail">Se borrará de este móvil con sus fotos y no se podrá recuperar. Se queda la versión %d de la base.</string>
+    <string name="conflict_delete_yes">Borrar la mía</string>
+
+    <string name="synonym_conflict">«%s» ya es otro ingrediente en la base</string>
+    <string name="synonym_conflict_detail">En la base es «%1$s», %2$s. El tuyo es «%3$s», %4$s. El que elijas vale para todos los productos.</string>
+    <string name="synonym_conflict_mine">Usar el mío</string>
+    <string name="synonym_conflict_theirs">Dejar el de la base</string>
+    <string name="inherits">que trae %s</string>
+    <string name="inherits_none">que no trae alérgenos</string>
+    <string name="inherits_unknown">con alérgenos sin comprobar</string>
 </resources>

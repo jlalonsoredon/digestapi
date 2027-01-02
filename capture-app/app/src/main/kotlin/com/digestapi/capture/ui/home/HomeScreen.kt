@@ -32,10 +32,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.digestapi.capture.R
+import com.digestapi.capture.domain.Allergen
 import com.digestapi.capture.domain.Barcode
+import com.digestapi.capture.domain.BaseStatus
 import com.digestapi.capture.domain.CropArea
 import com.digestapi.capture.domain.Draft
 import com.digestapi.capture.domain.OffStatus
+import com.digestapi.capture.domain.RemoteDoubt
 import com.digestapi.capture.storage.PhotoStore
 import com.digestapi.capture.ui.components.Badge
 import com.digestapi.capture.ui.components.Hint
@@ -43,14 +46,11 @@ import com.digestapi.capture.ui.components.LabelImage
 import com.digestapi.capture.ui.components.MainButton
 import com.digestapi.capture.ui.components.Notice
 import com.digestapi.capture.ui.components.SoftButton
+import com.digestapi.capture.ui.components.dateOf
+import com.digestapi.capture.ui.repeated.alreadyInBase
 import com.digestapi.capture.ui.synonyms.DoubtfulProduct
 import com.digestapi.capture.ui.synonyms.namesOf
 import com.digestapi.capture.ui.theme.LocalPalette
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 class HomeActions(
     val scan: () -> Unit,
@@ -58,6 +58,7 @@ class HomeActions(
     val doubt: (Barcode) -> Unit,
     val backups: () -> Unit,
     val ingredients: () -> Unit,
+    val settings: () -> Unit,
 )
 
 @Composable
@@ -68,6 +69,12 @@ fun HomeScreen(
     daysWaiting: Long?,
     photos: PhotoStore,
     actions: HomeActions,
+    /** Por revisar en la base y que no están en este móvil. */
+    remote: List<RemoteDoubt> = emptyList(),
+    onRemote: (RemoteDoubt) -> Unit = {},
+    withKey: Boolean = false,
+    /** Estado de los envíos. Nulo si no hay clave: entonces solo se dice cuántos hay aprobados. */
+    sending: (@Composable () -> Unit)? = null,
 ) {
     Box(Modifier.fillMaxSize()) {
         // Nulo solo mientras se leen: no se dice que no hay nada antes de saberlo.
@@ -77,12 +84,15 @@ fun HomeScreen(
                 contentPadding = PaddingValues(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 112.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                item { Heading(drafts.size + doubtful.size) }
+                item { Heading(drafts.size + doubtful.size + remote.size) }
                 items(doubtful, { "doubt-${it.version.barcode.value}" }) { Doubtful(it, photos) { actions.doubt(it.version.barcode) } }
-                drafts.firstOrNull()?.let { item(it.barcode.value) { FirstDraft(it, photos) { actions.open(it.barcode) } } }
-                items(drafts.drop(1), { it.barcode.value }) { draft -> OtherDraft(draft, photos) { actions.open(draft.barcode) } }
+                items(remote, { "remote-${it.barcode.value}" }) { found -> DoubtRow(found.name, found.allergens, null, photos) { onRemote(found) } }
+                drafts.firstOrNull()?.let { item(it.barcode.value) { FirstDraft(it, photos, withKey) { actions.open(it.barcode) } } }
+                items(drafts.drop(1), { it.barcode.value }) { draft -> OtherDraft(draft, photos, withKey) { actions.open(draft.barcode) } }
                 val ready = approved - doubtful.size
-                if (ready > 0) {
+                if (sending != null) {
+                    item { sending() }
+                } else if (ready > 0) {
                     item { Hint(R.drawable.ic_check, pluralStringResource(R.plurals.home_approved, ready, ready), Modifier.padding(4.dp)) }
                 }
                 if (daysWaiting != null) {
@@ -99,6 +109,7 @@ fun HomeScreen(
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         SoftButton(stringResource(R.string.backups), actions.backups, icon = R.drawable.ic_download)
                         SoftButton(stringResource(R.string.ingredients), actions.ingredients)
+                        SoftButton(stringResource(R.string.settings), actions.settings, icon = R.drawable.ic_settings)
                     }
                 }
             }
@@ -124,8 +135,12 @@ private fun Heading(count: Int) {
 
 /** Aprobado, pero un sinónimo le trae un alérgeno sin marcar. */
 @Composable
-private fun Doubtful(product: DoubtfulProduct, photos: PhotoStore, onOpen: () -> Unit) {
-    val version = product.version
+private fun Doubtful(product: DoubtfulProduct, photos: PhotoStore, onOpen: () -> Unit) =
+    DoubtRow(product.version.name, product.doubts.map { it.allergen }.toSet(), product.version.photos.first().file, photos, onOpen)
+
+/** Sin [photo], la foto sigue en la base. */
+@Composable
+private fun DoubtRow(name: String, allergens: Set<Allergen>, photo: String?, photos: PhotoStore, onOpen: () -> Unit) {
     val palette = LocalPalette.current
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.warning).clickable(role = Role.Button, onClick = onOpen)
@@ -133,13 +148,20 @@ private fun Doubtful(product: DoubtfulProduct, photos: PhotoStore, onOpen: () ->
         Arrangement.spacedBy(12.dp),
         Alignment.CenterVertically,
     ) {
-        LabelImage(photos, version.photos.first().file, CropArea.FULL, null, Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)))
+        val square = Modifier.size(52.dp).clip(RoundedCornerShape(14.dp))
+        if (photo != null) {
+            LabelImage(photos, photo, CropArea.FULL, null, square)
+        } else {
+            Box(square.background(palette.label), Alignment.Center) {
+                Icon(painterResource(R.drawable.ic_photos), null, Modifier.size(22.dp), palette.onLabel)
+            }
+        }
         Column(Modifier.weight(1f)) {
-            Text(version.name, style = MaterialTheme.typography.titleMedium)
+            Text(name, style = MaterialTheme.typography.titleMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.ic_warning), null, Modifier.size(18.dp), palette.text)
                 Text(
-                    stringResource(R.string.doubt_badge, namesOf(product.doubts.map { it.allergen }.toSet())),
+                    stringResource(R.string.doubt_badge, namesOf(allergens)),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -149,7 +171,7 @@ private fun Doubtful(product: DoubtfulProduct, photos: PhotoStore, onOpen: () ->
 }
 
 @Composable
-private fun FirstDraft(draft: Draft, photos: PhotoStore, onOpen: () -> Unit) {
+private fun FirstDraft(draft: Draft, photos: PhotoStore, withKey: Boolean, onOpen: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(LocalPalette.current.card).padding(12.dp)) {
         val photo = draft.photos.first()
         LabelImage(photos, photo.file, photo.crop, null, Modifier.fillMaxWidth().height(132.dp).clip(RoundedCornerShape(16.dp)))
@@ -158,14 +180,14 @@ private fun FirstDraft(draft: Draft, photos: PhotoStore, onOpen: () -> Unit) {
             Arrangement.spacedBy(12.dp),
             Alignment.CenterVertically,
         ) {
-            NameAndDate(draft, Modifier.weight(1f))
+            NameAndDate(draft, withKey, Modifier.weight(1f))
             MainButton(stringResource(R.string.review), onOpen)
         }
     }
 }
 
 @Composable
-private fun OtherDraft(draft: Draft, photos: PhotoStore, onOpen: () -> Unit) {
+private fun OtherDraft(draft: Draft, photos: PhotoStore, withKey: Boolean, onOpen: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button, onClick = onOpen)
             .heightIn(min = 64.dp).padding(4.dp),
@@ -174,13 +196,13 @@ private fun OtherDraft(draft: Draft, photos: PhotoStore, onOpen: () -> Unit) {
     ) {
         val photo = draft.photos.first()
         LabelImage(photos, photo.file, photo.crop, null, Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)))
-        NameAndDate(draft, Modifier.weight(1f))
+        NameAndDate(draft, withKey, Modifier.weight(1f))
         Icon(painterResource(R.drawable.ic_chevron), null, Modifier.size(24.dp), LocalPalette.current.text)
     }
 }
 
 @Composable
-private fun NameAndDate(draft: Draft, modifier: Modifier) {
+private fun NameAndDate(draft: Draft, withKey: Boolean, modifier: Modifier) {
     FlowRow(modifier, Arrangement.spacedBy(12.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
         Column {
             Text(draft.name.ifBlank { stringResource(R.string.unnamed) }, style = MaterialTheme.typography.titleMedium)
@@ -188,20 +210,10 @@ private fun NameAndDate(draft: Draft, modifier: Modifier) {
         }
         if (draft.photos.any { it.blurry }) Badge(R.drawable.ic_warning, stringResource(R.string.blurry), warning = true)
         if (draft.offStatus == OffStatus.PRESENT) Badge(R.drawable.ic_warning, stringResource(R.string.off_present_badge), warning = true)
+        if (draft.alreadyInBase) Badge(R.drawable.ic_warning, stringResource(R.string.base_present_badge), warning = true)
+        // Sin clave no se puede saber de ninguno, y ya lo dicen los Ajustes.
+        if (withKey && draft.baseVersion == null && draft.baseStatus == BaseStatus.UNCHECKED) {
+            Badge(R.drawable.ic_help, stringResource(R.string.base_unchecked_badge), warning = false)
+        }
     }
 }
-
-@Composable
-private fun dateOf(instant: Instant): String {
-    val moment = instant.atZone(ZoneId.systemDefault())
-    val time = TIME.format(moment)
-    return when (moment.toLocalDate()) {
-        LocalDate.now() -> stringResource(R.string.today_at, time)
-        LocalDate.now().minusDays(1) -> stringResource(R.string.yesterday_at, time)
-        else -> DATE.format(moment)
-    }
-}
-
-private val SPANISH = Locale.forLanguageTag("es")
-private val TIME = DateTimeFormatter.ofPattern("H:mm", SPANISH)
-private val DATE = DateTimeFormatter.ofPattern("d 'de' MMMM, H:mm", SPANISH)

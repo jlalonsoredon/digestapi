@@ -1,5 +1,12 @@
 package com.digestapi.capture.storage
 
+import java.security.MessageDigest
+import java.io.IOException
+import com.digestapi.capture.domain.ServerProduct
+import com.digestapi.capture.domain.Resolution
+import com.digestapi.capture.domain.Reason
+import com.digestapi.capture.domain.Conflict
+import com.digestapi.capture.domain.Change
 import com.digestapi.capture.domain.AllergenCheck
 import com.digestapi.capture.domain.AllergenDoubt
 import com.digestapi.capture.domain.Approval
@@ -70,6 +77,58 @@ class ProductStore(database: CaptureDatabase, private val photos: PhotoStore) {
     }
 
     /**
+     * Trae [found] con sus fotos, que da [fetch]. [resolve] decide qué pasa con lo que el móvil no había enviado. Si falla algo, no cambia nada.
+     * Un borrador de ese producto pasa a partir de la última versión, por [reason] si se ha elegido.
+     */
+    suspend fun adopt(
+        found: ServerProduct,
+        fetch: suspend (sha256: String) -> ByteArray,
+        reason: Reason? = null,
+        resolve: (Conflict) -> Resolution,
+    ): Product = withContext(Dispatchers.IO + NonCancellable) {
+        val barcode = found.product.barcode
+        val created = mutableSetOf<String>()
+        try {
+            val versions = found.product.versions.map { version ->
+                version.withPhotos(
+                    version.photos.map { photo ->
+                        val content = fetch(photo.sha256)
+                        if (hashOf(content) != photo.sha256) throw IOException("La foto ha llegado dañada")
+                        photo.copy(file = photos.receive(content.inputStream()).also { created += it })
+                    },
+                )
+            }
+            val server = found.product.copy(versions = versions)
+            var result: Product? = null
+            val before = dao.replace(barcode.value) { saved, queued, checks, draft ->
+                val waiting = queued.map { it.toOutgoing().change }
+                val resolution = if (saved == null) Resolution(server, emptyList(), emptyMap()) else resolve(Conflict(server, saved.toProduct(), waiting))
+                result = resolution.product
+                // Las versiones que no siguen aquí se llevan sus revisiones: valen las del servidor.
+                val sent = server.versions.size
+                val unsent = waiting.filterIsInstance<Change.VersionAdded>().map { it.number }
+                val kept = checks.mapNotNull { check ->
+                    resolution.moved[check.number]?.let { check.copy(number = it) } ?: check.takeIf { it.number !in unsent && it.number <= sent }
+                }
+                val last = resolution.product.versions.size
+                Replacement(
+                    resolution.product.toRows(),
+                    found.checks.map { it.toRow() } + kept,
+                    resolution.changes.map { it.toRow() },
+                    draft?.toDraft()?.let { if (reason == null) it.continuing(last) else it.continuing(last, reason) }?.toRows()?.draft,
+                )
+            }
+            val adopted = checkNotNull(result)
+            val used = adopted.versions.flatMap { it.photos }.map { it.file }.toSet()
+            before?.toProduct()?.versions?.flatMap { it.photos }?.map { it.file }?.filter { it !in used }?.forEach { photos.delete(it) }
+            adopted
+        } catch (@Suppress("TooGenericExceptionCaught") failure: Throwable) {
+            created.forEach { photos.delete(it) }
+            throw failure
+        }
+    }
+
+    /**
      * Aprueba [draft] si sigue siendo lo guardado. Primero se guardan los recortes, luego cambia la base de una vez y al final se
      * borran las fotos enteras: un corte en cualquier punto solo deja ficheros sin usar, que se limpian al abrir la app. [accepted]
      * son los alérgenos de un sinónimo que se aprueban sin marcar, ya confirmado: quedan como mirados.
@@ -82,7 +141,7 @@ class ProductStore(database: CaptureDatabase, private val photos: PhotoStore) {
             try {
                 draft.photos.forEach { photo -> crops += photos.saveCrop(photo.file, photo.crop).let { VersionPhoto(it.file, it.sha256) } }
                 dao.approve(draft.barcode.value, { number -> accepted.map { it.toRow(draft, number, reviewer, at) } }) { saved, last ->
-                    check(saved?.toDraft()?.checkedInOff(draft.offStatus) == draft) { "El borrador ha cambiado" }
+                    check(saved?.toDraft()?.checkedInOff(draft.offStatus)?.checkedInBase(draft.baseStatus) == draft) { "El borrador ha cambiado" }
                     Approval.approve(draft, crops, last, reviewer, at, tableVersion).also { approved = it }.toRows()
                 }
             } catch (@Suppress("TooGenericExceptionCaught") failure: Throwable) {
@@ -93,6 +152,8 @@ class ProductStore(database: CaptureDatabase, private val photos: PhotoStore) {
             checkNotNull(approved)
         }
 }
+
+private fun hashOf(content: ByteArray) = MessageDigest.getInstance("SHA-256").digest(content).joinToString("") { "%02x".format(it) }
 
 private fun AllergenDoubt.toRow(draft: Draft, number: Int, reviewer: String, at: Instant) =
     AllergenCheck(draft.barcode, number, allergen, synonym.name, reviewer.trim(), at).toRow()

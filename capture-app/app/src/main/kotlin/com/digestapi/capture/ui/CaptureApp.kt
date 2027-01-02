@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.digestapi.capture.CaptureServices
 import com.digestapi.capture.R
 import com.digestapi.capture.domain.BackupReminder
+import com.digestapi.capture.sync.KeyState
 import com.digestapi.capture.ui.backup.BackupScreen
 import com.digestapi.capture.ui.capture.CropScreen
 import com.digestapi.capture.ui.capture.PhotosScreen
@@ -27,10 +28,17 @@ import com.digestapi.capture.ui.capture.TypeCodeScreen
 import com.digestapi.capture.ui.components.Question
 import com.digestapi.capture.ui.home.HomeActions
 import com.digestapi.capture.ui.home.HomeScreen
+import com.digestapi.capture.ui.repeated.BringingScreen
 import com.digestapi.capture.ui.repeated.CheckingScreen
+import com.digestapi.capture.ui.repeated.ConflictScreen
+import com.digestapi.capture.ui.repeated.DraftInBaseScreen
+import com.digestapi.capture.ui.repeated.InBaseScreen
 import com.digestapi.capture.ui.repeated.InOffScreen
 import com.digestapi.capture.ui.repeated.KnownProductScreen
 import com.digestapi.capture.ui.review.ReviewScreen
+import com.digestapi.capture.ui.settings.OutgoingScreen
+import com.digestapi.capture.ui.settings.QueueCard
+import com.digestapi.capture.ui.settings.SettingsScreen
 import com.digestapi.capture.ui.synonyms.DoubtScreen
 import com.digestapi.capture.ui.synonyms.FindIngredientScreen
 import com.digestapi.capture.ui.synonyms.IngredientsScreen
@@ -48,6 +56,10 @@ fun CaptureApp(model: CaptureViewModel, services: CaptureServices) {
     val doubtful by model.synonyms.doubtful.collectAsStateWithLifecycle()
     val table by model.review.table.collectAsStateWithLifecycle()
     val reviewer by model.review.reviewer.collectAsStateWithLifecycle()
+    val queue by model.sync.queue.collectAsStateWithLifecycle()
+    val key by model.sync.key.collectAsStateWithLifecycle()
+    val remote by model.remote.doubts.collectAsStateWithLifecycle()
+    val tableDate by model.review.tableDate.collectAsStateWithLifecycle()
     var now by remember { mutableStateOf(Instant.now()) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { now = Instant.now() }
     val daysWaiting = BackupReminder.daysWaiting(approvals, lastBackup, now)
@@ -57,8 +69,14 @@ fun CaptureApp(model: CaptureViewModel, services: CaptureServices) {
         when (val shown = screen) {
             Screen.Home -> HomeScreen(
                 drafts, doubtful, approved, daysWaiting, services.photos,
-                HomeActions(model::openScan, model::openReview, model::openDoubt, model::openBackups, model::openIngredients),
+                HomeActions(model::openScan, model::openReview, model::openDoubt, model::openBackups, model::openIngredients, model::openSettings),
+                remote = remote,
+                onRemote = model.remote::open,
+                withKey = key is KeyState.Saved,
+                sending = queue?.takeIf { key is KeyState.Saved }?.let { { QueueCard(it, model.sync, model::openOutgoing) } },
             )
+            Screen.Settings -> SettingsScreen(model.sync, reviewer, table, tableDate, model.review::rename, model::openOutgoing, model::back)
+            Screen.Outgoing -> OutgoingScreen(model.sync, table, services.photos, model::openSettings, model.base::openConflict, model::back)
             Screen.Ingredients -> IngredientsScreen(model.synonyms, table, model::findIngredient, model::back)
             is Screen.FindIngredient ->
                 FindIngredientScreen(shown.name, table, { model.synonyms.save(shown.name, it) }, model::back)
@@ -67,11 +85,17 @@ fun CaptureApp(model: CaptureViewModel, services: CaptureServices) {
                     product, table, reviewer, services.photos, !shown.opening, { model.synonyms.accept(product, it) }, model::fixDoubt, model::back,
                 )
             }
+            is Screen.BringingDoubt -> BringingScreen(shown.doubt.name, shown.failed, model.remote::retry, model::back)
             Screen.Backups -> BackupScreen(model.backup, model::back)
             is Screen.Scan -> ScanScreen(shown.problem, services.cameras, model::scanned, model::openTyping, model::back)
             is Screen.TypeCode -> TypeCodeScreen(shown.problem, model::typed, model::back)
-            is Screen.Checking -> CheckingScreen(shown.barcode, model::skipChecking, model::back)
+            is Screen.Checking -> CheckingScreen(shown.barcode, shown.off != null, model::skipChecking, model::back)
             is Screen.InOff -> InOffScreen(shown.barcode, shown.found, model::openScan, model::captureAnyway, model::back)
+            is Screen.InBase -> InBaseScreen(shown, model.base, model::openScan, model::back)
+            is Screen.DraftInBase -> drafts?.find { it.barcode == shown.barcode }?.let { draft ->
+                DraftInBaseScreen(draft, shown, model.base, { model.deleteDraft(draft.barcode) }, model::back)
+            }
+            is Screen.InConflict -> queue?.unsent(shown.barcode)?.let { ConflictScreen(it, shown, model.base, model::back) }
             is Screen.Known -> KnownProductScreen(
                 shown.product, !shown.opening, model::labelChanged, model::fixError, model::withdraw, model::recover, model::openScan, model::back,
             )

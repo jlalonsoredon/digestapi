@@ -76,6 +76,7 @@ data class Draft internal constructor(
     val traces: AllergenAnswer?,
     val confirmed: Set<Step>,
     val offStatus: OffStatus,
+    val baseStatus: BaseStatus,
 ) {
     val step get() = Step.entries.first { it !in confirmed }
     val canAddPhoto get() = photos.size < MAX_PHOTOS
@@ -86,7 +87,15 @@ data class Draft internal constructor(
     fun continuing(version: Int) =
         copy(reason = if (reason == Reason.FIRST) Reason.LABEL_CHANGED else reason, baseVersion = version)
 
+    /** Ya estaba en nuestra base: lo capturado pasa a ser la versión siguiente, por el motivo que elige el usuario. */
+    fun continuing(version: Int, reason: Reason): Draft {
+        require(reason != Reason.FIRST) { "La primera versión ya existe" }
+        return copy(reason = reason, baseVersion = version)
+    }
+
     fun checkedInOff(status: OffStatus) = copy(offStatus = status)
+
+    fun checkedInBase(status: BaseStatus) = copy(baseStatus = status)
 
     fun addPhoto(photo: DraftPhoto): Draft {
         check(canAddPhoto) { "Ya hay $MAX_PHOTOS fotos" }
@@ -179,11 +188,12 @@ data class Draft internal constructor(
             traces: AllergenAnswer?,
             confirmed: Set<Step>,
             offStatus: OffStatus,
+            baseStatus: BaseStatus = BaseStatus.UNCHECKED,
         ): Draft {
             require(photos.size in 1..MAX_PHOTOS) { "Un borrador lleva de una a $MAX_PHOTOS fotos" }
             return Draft(
                 barcode, createdAt, reason, baseVersion, photos, name, brand, text, textEdited, items, itemsEdited, contains, traces,
-                confirmed, offStatus,
+                confirmed, offStatus, baseStatus,
             )
         }
     }

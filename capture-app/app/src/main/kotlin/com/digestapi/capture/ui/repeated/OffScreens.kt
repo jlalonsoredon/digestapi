@@ -51,13 +51,13 @@ internal fun ProductPage(
 internal fun Secondary(text: String) = Text(text, color = LocalPalette.current.secondary, style = MaterialTheme.typography.bodyMedium)
 
 @Composable
-fun CheckingScreen(barcode: Barcode, onSkip: () -> Unit, onClose: () -> Unit) = ProductPage(
+fun CheckingScreen(barcode: Barcode, inBase: Boolean, onSkip: () -> Unit, onClose: () -> Unit) = ProductPage(
     barcode.value,
     onClose,
     actions = { SoftButton(stringResource(R.string.off_skip), onSkip, Modifier.fillMaxWidth()) },
 ) {
     Text(
-        stringResource(R.string.off_checking),
+        stringResource(if (inBase) R.string.base_checking else R.string.off_checking),
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         style = MaterialTheme.typography.headlineSmall,
     )

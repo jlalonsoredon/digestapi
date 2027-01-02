@@ -12,6 +12,8 @@ import androidx.room3.Relation
 import androidx.room3.Transaction
 import androidx.room3.Update
 import com.digestapi.capture.domain.Allergen
+import com.digestapi.capture.domain.Barcode
+import com.digestapi.capture.domain.Change
 import com.digestapi.capture.domain.Reason
 import kotlinx.coroutines.flow.Flow
 
@@ -69,9 +71,12 @@ data class VersionRows(
     @Relation(parentColumns = ["barcode", "number"], entityColumns = ["barcode", "number"]) val photos: List<VersionPhotoRow>,
 )
 
-/** Las versiones solo se añaden: no hay forma de cambiarlas ni de borrarlas. */
+/** Con qué se sustituye lo de un producto. */
+class Replacement(val product: ProductRows, val checks: List<AllergenCheckRow>, val changes: List<OutgoingRow>, val draft: DraftRow?)
+
+/** Las versiones solo se añaden. La única forma de quitarlas es [replace], al traer las del servidor. */
 @Dao
-interface ProductDao {
+interface ProductDao : OutgoingDao {
     @Query("SELECT COUNT(*) FROM product WHERE withdrawnAt IS NULL")
     fun approvedCount(): Flow<Int>
 
@@ -103,7 +108,11 @@ interface ProductDao {
     @Transaction
     suspend fun change(barcode: String, change: (ProductRows) -> ProductRow): ProductRows? {
         update(change(find(barcode) ?: return null))
-        return find(barcode)
+        return find(barcode)?.also { changed ->
+            val withdrawal = changed.toProduct().withdrawal
+            val code = Barcode.restore(barcode)
+            enqueue(listOf((if (withdrawal == null) Change.Recovered(code) else Change.Withdrawn(code, withdrawal)).toRow()))
+        }
     }
 
     @Query("SELECT alias FROM reviewer WHERE id = 1")
@@ -136,6 +145,58 @@ interface ProductDao {
     @Insert
     suspend fun insertChecks(checks: List<AllergenCheckRow>)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertMissing(checks: List<AllergenCheckRow>)
+
+    @Query("SELECT * FROM allergen_check WHERE barcode = :barcode")
+    suspend fun checksOf(barcode: String): List<AllergenCheckRow>
+
+    @Query("SELECT name FROM synonym")
+    suspend fun synonymNames(): List<String>
+
+    @Query("SELECT * FROM outgoing_change WHERE subject = :barcode AND type IN ('VERSION', 'WITHDRAWAL', 'RECOVERY', 'CHECK') ORDER BY position")
+    suspend fun queuedOf(barcode: String): List<OutgoingRow>
+
+    @Query("DELETE FROM allergen_check WHERE barcode = :barcode")
+    suspend fun deleteChecks(barcode: String)
+
+    @Query("DELETE FROM version_item WHERE barcode = :barcode")
+    suspend fun deleteItems(barcode: String)
+
+    @Query("DELETE FROM version_allergen WHERE barcode = :barcode")
+    suspend fun deleteAllergens(barcode: String)
+
+    @Query("DELETE FROM version_photo WHERE barcode = :barcode")
+    suspend fun deletePhotos(barcode: String)
+
+    @Query("DELETE FROM version WHERE barcode = :barcode")
+    suspend fun deleteVersions(barcode: String)
+
+    @Query("UPDATE draft SET reason = :reason, baseVersion = :baseVersion WHERE barcode = :barcode")
+    suspend fun changeDraft(barcode: String, reason: Reason, baseVersion: Int?)
+
+    /** Cambia todo lo de un producto, lo que falta por enviar de él y de qué versión parte su borrador. Devuelve lo que había. */
+    @Transaction
+    suspend fun replace(barcode: String, change: (saved: ProductRows?, queued: List<OutgoingRow>, checks: List<AllergenCheckRow>, draft: DraftRows?) -> Replacement): ProductRows? {
+        val saved = find(barcode)
+        val queued = queuedOf(barcode)
+        val new = change(saved, queued, checksOf(barcode), draft(barcode))
+        deleteChecks(barcode)
+        deleteItems(barcode)
+        deleteAllergens(barcode)
+        deletePhotos(barcode)
+        deleteVersions(barcode)
+        insert(new.product.product)
+        update(new.product.product)
+        new.product.versions.forEach { insert(it.version, it.items, it.allergens, it.photos) }
+        val names = synonymNames().toSet()
+        insertMissing(new.checks.filter { it.synonym in names })
+        queued.forEach { dequeue(it.changeId) }
+        enqueue(new.changes)
+        new.draft?.let { changeDraft(barcode, it.reason, it.baseVersion) }
+        return saved
+    }
+
     /** Falso, sin cambiar nada, si ya hay un borrador de ese código. */
     @Transaction
     suspend fun addDraft(rows: DraftRows): Boolean {
@@ -148,10 +209,13 @@ interface ProductDao {
     @Transaction
     suspend fun approve(barcode: String, checks: (number: Int) -> List<AllergenCheckRow>, version: (draft: DraftRows?, lastNumber: Int?) -> VersionRows) {
         val rows = version(draft(barcode), lastNumber(barcode))
+        val code = Barcode.restore(barcode)
+        if (find(barcode)?.product?.withdrawnAt != null) enqueue(listOf(Change.Recovered(code).toRow()))
         insert(ProductRow(barcode, null, null))
         update(ProductRow(barcode, null, null))
         insert(rows.version, rows.items, rows.allergens, rows.photos)
         insertChecks(checks(rows.version.number))
+        enqueue(listOf(Change.VersionAdded(code, rows.version.number).toRow()))
         deleteDraft(barcode)
     }
 }

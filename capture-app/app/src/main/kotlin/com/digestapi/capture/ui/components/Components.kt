@@ -3,6 +3,8 @@ package com.digestapi.capture.ui.components
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -121,4 +123,23 @@ fun Notice(@DrawableRes icon: Int, title: String, detail: String, modifier: Modi
 @Composable
 fun IconAction(@DrawableRes icon: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(onClick, modifier.size(48.dp)) { Icon(painterResource(icon), description, Modifier.size(24.dp), LocalPalette.current.text) }
+}
+
+/** Dato con su explicación y, a la derecha, lo que se puede hacer. */
+@Composable
+fun InfoCard(@DrawableRes icon: Int, title: String, detail: String, onClick: (() -> Unit)? = null, action: @Composable () -> Unit) {
+    val palette = LocalPalette.current
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(palette.card)
+            .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick)).heightIn(min = 64.dp).padding(16.dp),
+        Arrangement.spacedBy(16.dp),
+        Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(icon), null, Modifier.size(24.dp), palette.primary)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.labelLarge)
+            Text(detail, color = palette.secondary, style = MaterialTheme.typography.bodyMedium)
+        }
+        action()
+    }
 }

@@ -40,6 +40,8 @@ class IngredientTable private constructor(
 
     fun ingredient(id: String): Ingredient? = byId[id]
 
+    val size get() = byId.size
+
     /** Alérgenos que traen los sinónimos a un ingrediente de la lista, sea su nombre entero o parte de él. */
     fun synonymAllergens(text: String): List<AllergenDoubt> =
         (listOfNotNull(recognizedKey(text)) + matchesIn(text).map { it.key }).distinct().mapNotNull { synonyms[it] }.flatMap { synonym ->

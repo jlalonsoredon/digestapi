@@ -77,7 +77,7 @@ class RepeatedProductTest {
 
     private fun start() {
         val services =
-            CaptureServices(drafts, products, BackupStore(database, PhotoStore(folder)), SynonymStore(database), PhotoStore(folder), null, cameras, off) {
+            CaptureServices(drafts, products, BackupStore(database, PhotoStore(folder)), SynonymStore(database), PhotoStore(folder), null, cameras, off, fakeSync(database, PhotoStore(folder))) {
                 smallTable()
             }
         val started = CaptureViewModel(services).also { model = it }

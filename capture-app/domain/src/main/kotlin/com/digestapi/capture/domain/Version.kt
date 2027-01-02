@@ -37,6 +37,9 @@ data class Version private constructor(
         return copy(photos = photos.toList())
     }
 
+    /** La misma, en otro lugar: solo para una que nunca se envió. */
+    internal fun renumbered(number: Int, reason: Reason) = copy(number = number, reason = reason)
+
     /** Copia las listas para que nadie pueda cambiarlas desde fuera. */
     @Suppress("LongParameterList")
     constructor(

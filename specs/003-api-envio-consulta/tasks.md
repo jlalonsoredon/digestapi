@@ -94,44 +94,44 @@ campo son las de `data-model.md`. Cada prueba se ejecuta y se ve fallar antes de
 
 **Prueba independiente**: aprobar sin conexión, recuperarla y que llegue una sola vez.
 
-- [ ] T034 [P] [H1] Pruebas de la cola en `DT/OutgoingTest.kt`: orden, bloqueo por producto, reintento y rechazo
-- [ ] T035 [H1] Cola en `D/Outgoing.kt`, según `data-model.md`, `OutgoingChange` completo
-- [ ] T036 [P] [H1] Pruebas de la migración de la 4 a la 5 y de la cola guardada en `AI/storage/OutgoingStoreTest.kt`
-- [ ] T037 [H1] Base versión 5 en `A/storage/CaptureDatabase.kt`, `A/storage/OutgoingTables.kt` y `A/storage/OutgoingStore.kt`; cada
+- [x] T034 [P] [H1] Pruebas de la cola en `DT/OutgoingTest.kt`: orden, bloqueo por producto, reintento y rechazo
+- [x] T035 [H1] Cola en `D/Outgoing.kt`, según `data-model.md`, `OutgoingChange` completo
+- [x] T036 [P] [H1] Pruebas de la migración de la 4 a la 5 y de la cola guardada en `AI/storage/OutgoingStoreTest.kt`
+- [x] T037 [H1] Base versión 5 en `A/storage/CaptureDatabase.kt`, `A/storage/OutgoingTables.kt` y `A/storage/OutgoingStore.kt`; cada
   aprobación, retirada, sinónimo, revisión y copia recuperada apunta su cambio en la misma operación
-- [ ] T038 [P] [H6] Pruebas de la clave cifrada en `AI/sync/KeyVaultTest.kt`: no aparece en claro, ni en la copia, ni en los errores
-- [ ] T039 [H6] Clave en `A/sync/KeyVault.kt`
-- [ ] T040 [P] [H1] Pruebas del cliente con un servidor simulado en `AT/sync/ServerClientTest.kt`: cada respuesta del contrato
-- [ ] T041 [H1] Cliente en `A/sync/ServerClient.kt`, con la dirección en `capture-app/local.properties`
-- [ ] T042 [H1] Pruebas y código del envío en segundo plano, con red o solo con wifi, en `AI/sync/SendWorkerTest.kt` y
+- [x] T038 [P] [H6] Pruebas de la clave cifrada en `AI/sync/KeyVaultTest.kt`: no aparece en claro, ni en la copia, ni en los errores
+- [x] T039 [H6] Clave en `A/sync/KeyVault.kt`
+- [x] T040 [P] [H1] Pruebas del cliente con un servidor simulado en `AT/sync/ServerClientTest.kt`: cada respuesta del contrato
+- [x] T041 [H1] Cliente en `A/sync/ServerClient.kt`, con la dirección en `capture-app/local.properties`
+- [x] T042 [H1] Pruebas y código del envío en segundo plano, con red o solo con wifi, en `AI/sync/SendWorkerTest.kt` y
   `A/sync/SendWorker.kt`; actualizar los permisos previstos en `AT/ManifestTest.kt`
-- [ ] T043 [H6] Pruebas y pantallas de ajustes y estado de los envíos en `AI/ui/SettingsFlowTest.kt` y `A/ui/settings/`,
+- [x] T043 [H6] Pruebas y pantallas de ajustes y estado de los envíos en `AI/ui/SettingsFlowTest.kt` y `A/ui/settings/`,
   con el alias, los cuatro últimos caracteres de la clave y los textos nuevos sobre las fotos
 
 ## Fase 9: Historia 4 - Saber al escanear si ya está (P1)
 
 **Prueba independiente**: app recién instalada, con clave, y un código de cada caso.
 
-- [ ] T044 [P] [H4] Pruebas del orden de comprobación y del conflicto en `DT/ServerCheckTest.kt`
-- [ ] T045 [H4] Comprobación y conflicto en `D/ServerCheck.kt`, según `data-model.md`, `Draft.baseStatus` y «Conflicto»
-- [ ] T046 [H4] Pruebas y código para traer un producto del servidor, con sus fotos, en `AI/storage/AdoptProductTest.kt` y
+- [x] T044 [P] [H4] Pruebas del orden de comprobación y del conflicto en `DT/ServerCheckTest.kt`
+- [x] T045 [H4] Comprobación y conflicto en `D/ServerCheck.kt`, según `data-model.md`, `Draft.baseStatus` y «Conflicto»
+- [x] T046 [H4] Pruebas y código para traer un producto del servidor, con sus fotos, en `AI/storage/AdoptProductTest.kt` y
   `A/storage/ProductStore.kt`
-- [ ] T047 [H4] Pruebas y pantallas (criterios 1 a 8) en `AI/ui/ServerCheckFlowTest.kt`, `A/ui/repeated/` y `A/ui/CaptureViewModel.kt`
+- [x] T047 [H4] Pruebas y pantallas (criterios 1 a 8) en `AI/ui/ServerCheckFlowTest.kt`, `A/ui/repeated/` y `A/ui/CaptureViewModel.kt`
 
 ## Fase 10: Historia 5 - Sinónimos para toda la base, en la app (P2)
 
 **Prueba independiente**: un producto por revisar que no está en el móvil aparece en el inicio y se resuelve.
 
-- [ ] T048 [P] [H5] Pruebas de la tabla descargada en `AI/sync/TableSyncTest.kt`: se usa sin conexión, los nuevos no cuentan como
+- [x] T048 [P] [H5] Pruebas de la tabla descargada en `AI/sync/TableSyncTest.kt`: se usa sin conexión, los nuevos no cuentan como
   reconocidos y una descarga dañada no sustituye a la buena
-- [ ] T049 [H5] Tabla y sinónimos del servidor en `A/sync/TableSync.kt`
-- [ ] T050 [H5] Pruebas y pantallas de productos por revisar en `AI/ui/RemoteDoubtFlowTest.kt`, `A/ui/home/` y `A/ui/synonyms/`, según
+- [x] T049 [H5] Tabla y sinónimos del servidor en `A/sync/TableSync.kt`
+- [x] T050 [H5] Pruebas y pantallas de productos por revisar en `AI/ui/RemoteDoubtFlowTest.kt`, `A/ui/home/` y `A/ui/synonyms/`, según
   `data-model.md`, `RemoteDoubt`
 
 ## Fase 11: Cierre
 
-- [ ] T051 Recorridos 1 a 8 de `specs/003-api-envio-consulta/quickstart.md` con el emulador y el servidor local
-- [ ] T052 Actualizar `docs/MEMORIA.md`, `CLAUDE.md` y `README.md`
+- [x] T051 Recorridos 1 a 8 de `specs/003-api-envio-consulta/quickstart.md` con el emulador y el servidor local
+- [x] T052 Actualizar `docs/MEMORIA.md`, `CLAUDE.md` y `README.md`
 - [ ] T053 Publicación de prueba, con permiso y cuando el usuario tenga la cuenta: CE-001, CE-003, cálculo por petición y registros, con
   los resultados en `specs/003-api-envio-consulta/quickstart.md`
 

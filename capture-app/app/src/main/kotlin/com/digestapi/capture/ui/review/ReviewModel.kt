@@ -8,6 +8,7 @@ import com.digestapi.capture.domain.IngredientTable
 import com.digestapi.capture.domain.Step
 import com.digestapi.capture.domain.confirmList
 import com.digestapi.capture.domain.doubts
+import com.digestapi.capture.sync.LoadedTable
 import com.digestapi.capture.ui.Screen
 import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
@@ -21,8 +22,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -36,15 +37,23 @@ class ReviewModel(
 ) {
     private val work = Channel<suspend () -> Unit>(Channel.UNLIMITED)
 
-    private val loaded: StateFlow<IngredientTable?> =
-        flow { emit(services.loadTable()) }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, null)
+    private val loaded = MutableStateFlow<LoadedTable?>(null)
+
+    /** Cuándo se descargó la tabla. Nula si es la que va dentro de la app. */
+    val tableDate: StateFlow<Instant?> = loaded.map { it?.updatedAt }.stateIn(scope, SharingStarted.Eagerly, null)
 
     /** La tabla con los sinónimos guardados. Nula hasta que se carga. */
-    val table: StateFlow<IngredientTable?> = loaded.filterNotNull().combine(services.synonyms.synonyms) { table, synonyms -> table.withSynonyms(synonyms) }
+    val table: StateFlow<IngredientTable?> = loaded.filterNotNull().combine(services.synonyms.synonyms) { found, synonyms -> found.table.withSynonyms(synonyms) }
         .flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, null)
 
+    /** La que hay, sin sinónimos. */
+    internal suspend fun loadedTable(): LoadedTable = loaded.filterNotNull().first()
+
+    /** Cambia la tabla sin cruzarse con la revisión. [change] recibe la que hay en ese momento. */
+    internal fun changeTable(change: suspend (LoadedTable) -> LoadedTable) = enqueue { loaded.value = change(loadedTable()) }
+
     /** Con los sinónimos guardados en este momento, aunque [table] todavía no los tenga. */
-    internal suspend fun currentTable(): IngredientTable = loaded.filterNotNull().first().withSynonyms(services.synonyms.synonyms.first())
+    internal suspend fun currentTable(): IngredientTable = loadedTable().table.withSynonyms(services.synonyms.synonyms.first())
 
     /** Alias de quien revisa. Nulo si aún no se ha escrito. */
     val reviewer: StateFlow<String?> = services.products.reviewer.stateIn(scope, SharingStarted.Eagerly, null)
@@ -56,6 +65,7 @@ class ReviewModel(
     val approving = busy.asStateFlow()
 
     init {
+        scope.launch(Dispatchers.Default) { loaded.value = services.sync.table.read() ?: LoadedTable(services.loadTable()) }
         scope.launch {
             ready.join()
             for (task in work) storing(task)

@@ -1,4 +1,5 @@
 import com.android.build.api.artifact.SingleArtifact
+import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -18,6 +19,9 @@ android {
         versionCode = 1
         versionName = "0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // La dirección del servidor no está en el repositorio. Sin ella, la app funciona y no envía.
+        val local = Properties().apply { rootProject.file("local.properties").takeIf(File::exists)?.inputStream()?.use(::load) }
+        buildConfigField("String", "SERVER_URL", "\"${local.getProperty("server.url", "")}\"")
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     // Las pruebas de migración crean las bases antiguas con su esquema guardado.
@@ -57,6 +61,7 @@ dependencies {
     implementation("androidx.sqlite:sqlite-bundled:2.7.1")
     implementation("androidx.exifinterface:exifinterface:1.4.2")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
+    implementation("androidx.work:work-runtime:2.12.0")
     ksp("androidx.room3:room3-compiler:3.0.3")
     testImplementation(kotlin("test-junit"))
     androidTestImplementation(kotlin("test-junit"))
@@ -65,6 +70,7 @@ dependencies {
     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0")
     androidTestImplementation(platform("androidx.compose:compose-bom:2026.09.00"))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("androidx.work:work-testing:2.12.0")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     kspAndroidTest("androidx.room3:room3-compiler:3.0.3")
 }

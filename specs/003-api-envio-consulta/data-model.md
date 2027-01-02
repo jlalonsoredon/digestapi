@@ -90,7 +90,8 @@ La migración de la 4 a la 5 apunta todo lo ya aprobado, en su orden. Recuperar 
 ### Otros cambios
 
 - **Draft.baseStatus**: sin comprobar en la base, no está o ya está.
-- **RemoteDoubt**: productos por revisar que no están en el móvil.
+- **RemoteDoubt**: productos por revisar que no están en el móvil. No se guardan: se piden al servidor cuando hay conexión. Al abrir uno, se trae
+  entero al móvil, con sus fotos.
 - **Settings**: `wifiOnly`, falso de serie. La clave va cifrada en un fichero aparte, fuera de la base y de la copia manual.
 - **Tabla de ingredientes**: la última descargada, en un fichero; si no hay, la que va dentro de la app. Los nuevos sin clasificar no
   cuentan como reconocidos.

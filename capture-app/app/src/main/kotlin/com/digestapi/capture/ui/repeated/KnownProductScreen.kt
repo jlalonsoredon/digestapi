@@ -39,12 +39,9 @@ import com.digestapi.capture.domain.Version
 import com.digestapi.capture.ui.components.MainButton
 import com.digestapi.capture.ui.components.Notice
 import com.digestapi.capture.ui.components.SoftButton
+import com.digestapi.capture.ui.components.dayOf
 import com.digestapi.capture.ui.product.WithdrawQuestion
 import com.digestapi.capture.ui.theme.LocalPalette
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /** Producto ya aprobado: sus versiones y por qué hacer otra. Si está retirado, el motivo y cómo recuperarlo. */
 @Composable
@@ -75,7 +72,7 @@ fun KnownProductScreen(
             if (withdrawal == null) Text(stringResource(R.string.known_here), style = MaterialTheme.typography.bodyLarge)
         }
         if (withdrawal != null) {
-            Notice(R.drawable.ic_warning, stringResource(R.string.withdrawn), stringResource(R.string.withdrawn_detail, dateOf(withdrawal.at), withdrawal.reason))
+            Notice(R.drawable.ic_warning, stringResource(R.string.withdrawn), stringResource(R.string.withdrawn_detail, dayOf(withdrawal.at), withdrawal.reason))
         }
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { versions.asReversed().forEach { VersionRow(it, it === last && withdrawal == null) } }
         if (withdrawal != null) return@ProductPage
@@ -106,7 +103,7 @@ private fun VersionRow(version: Version, valid: Boolean) {
                 stringResource(if (valid) R.string.known_last else R.string.known_version, version.number),
                 style = MaterialTheme.typography.labelLarge,
             )
-            Secondary(stringResource(R.string.known_date, dateOf(version.approvedAt), reasonText(version.reason)))
+            Secondary(stringResource(R.string.known_date, dayOf(version.approvedAt), reasonText(version.reason)))
         }
     }
 }
@@ -121,7 +118,7 @@ private fun reasonText(reason: Reason) = stringResource(
 )
 
 @Composable
-private fun ReasonCard(@DrawableRes icon: Int, title: String, detail: String, enabled: Boolean, onClick: () -> Unit) {
+internal fun ReasonCard(@DrawableRes icon: Int, title: String, detail: String, enabled: Boolean, onClick: () -> Unit) {
     val palette = LocalPalette.current
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(palette.card).clickable(enabled, role = Role.Button, onClick = onClick)
@@ -137,7 +134,3 @@ private fun ReasonCard(@DrawableRes icon: Int, title: String, detail: String, en
         Icon(painterResource(R.drawable.ic_chevron), null, Modifier.size(24.dp), palette.text)
     }
 }
-
-private fun dateOf(instant: Instant) = DATE.format(instant.atZone(ZoneId.systemDefault()))
-
-private val DATE = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' uuuu", Locale.forLanguageTag("es"))

@@ -7,6 +7,7 @@ import androidx.sqlite.SQLiteException
 import com.digestapi.capture.CaptureServices
 import com.digestapi.capture.domain.Barcode
 import com.digestapi.capture.domain.BarcodeResult
+import com.digestapi.capture.domain.BaseStatus
 import com.digestapi.capture.domain.CropArea
 import com.digestapi.capture.domain.Draft
 import com.digestapi.capture.domain.DraftPhoto
@@ -14,6 +15,8 @@ import com.digestapi.capture.domain.NewVersion
 import com.digestapi.capture.domain.OffStatus
 import com.digestapi.capture.domain.Product
 import com.digestapi.capture.domain.ReadState
+import com.digestapi.capture.domain.RemoteDoubt
+import com.digestapi.capture.domain.ServerProduct
 import com.digestapi.capture.domain.Sharpness
 import com.digestapi.capture.domain.Step
 import com.digestapi.capture.domain.Version
@@ -21,9 +24,16 @@ import com.digestapi.capture.network.OffResult
 import com.digestapi.capture.network.PendingChecks
 import com.digestapi.capture.network.status
 import com.digestapi.capture.reading.textOf
+import com.digestapi.capture.sync.Reply
 import com.digestapi.capture.ui.backup.BackupModel
 import com.digestapi.capture.ui.backup.BackupState
+import com.digestapi.capture.ui.repeated.BaseModel
+import com.digestapi.capture.ui.repeated.Storing
+import com.digestapi.capture.ui.repeated.alreadyInBase
+import com.digestapi.capture.ui.repeated.status
 import com.digestapi.capture.ui.review.ReviewModel
+import com.digestapi.capture.ui.settings.SyncModel
+import com.digestapi.capture.ui.synonyms.RemoteModel
 import com.digestapi.capture.ui.synonyms.SynonymModel
 import java.io.File
 import java.io.IOException
@@ -47,8 +57,19 @@ sealed interface Screen {
     data class Scan(val problem: BarcodeResult? = null) : Screen
     data class TypeCode(val problem: BarcodeResult? = null) : Screen
 
-    /** Se pregunta a Open Food Facts por un código recién leído. */
-    data class Checking(val barcode: Barcode) : Screen
+    /** Se pregunta por un código recién leído: primero a Open Food Facts y, cuando ya se sabe [off], a nuestra base. */
+    data class Checking(val barcode: Barcode, val off: OffStatus? = null) : Screen
+
+    /** Ya está en nuestra base, aunque no en este móvil. [failed]: no se ha podido traer. */
+    data class InBase(val found: ServerProduct, val off: OffStatus, val working: Boolean = false, val failed: Boolean = false) : Screen {
+        val barcode get() = found.product.barcode
+    }
+
+    /** Un borrador que ya estaba en la base. [found] es nulo hasta que contesta el servidor. */
+    data class DraftInBase(val barcode: Barcode, val found: ServerProduct? = null, val working: Boolean = true, val failed: Boolean = false) : Screen
+
+    /** Lo aprobado en el móvil choca con lo que tiene la base. */
+    data class InConflict(val barcode: Barcode, val found: ServerProduct? = null, val working: Boolean = true, val failed: Boolean = false) : Screen
 
     /** Open Food Facts ya tiene los ingredientes. Los textos solo se enseñan aquí. */
     data class InOff(val barcode: Barcode, val found: OffResult.Present) : Screen
@@ -89,6 +110,15 @@ sealed interface Screen {
     /** Un sinónimo trae a este producto aprobado un alérgeno sin marcar. */
     data class Doubt(val barcode: Barcode, val opening: Boolean = false) : Screen
 
+    /** Se trae de la base un producto por revisar que no está en el móvil. */
+    data class BringingDoubt(val doubt: RemoteDoubt, val failed: Boolean = false) : Screen
+
+    /** Clave del servidor, wifi y alias. */
+    data object Settings : Screen
+
+    /** Lo que falta por enviar. */
+    data object Outgoing : Screen
+
     data class Photos(val barcode: Barcode) : Screen
 
     /** [step] es el paso que se ha elegido ver. Si es nulo, el primero sin hacer. */
@@ -96,7 +126,11 @@ sealed interface Screen {
 }
 
 /** Con qué empieza el borrador al guardar su primera foto. Con [changed], es una versión nueva de ese producto. */
-data class NewDraft(val off: OffStatus = OffStatus.UNCHECKED, val changed: Version? = null)
+data class NewDraft(
+    val off: OffStatus = OffStatus.UNCHECKED,
+    val base: BaseStatus = BaseStatus.UNCHECKED,
+    val changed: Version? = null,
+)
 
 class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
     private val drafts = services.drafts
@@ -135,6 +169,13 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
         current.update { if (it is Screen.Review && it.barcode == barcode) screen else it }
     }
 
+    val base = BaseModel(
+        services, viewModelScope, current, cleaning,
+        object : Storing {
+            override suspend fun <T> invoke(work: suspend () -> T) = storing(work)
+        },
+    )
+
     val synonyms = SynonymModel(
         services,
         viewModelScope,
@@ -143,6 +184,16 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
         closeDoubt = { version -> current.update { if (it is Screen.Doubt && it.barcode == version.barcode) Screen.Home else it } },
     )
 
+    val remote = RemoteModel(services, viewModelScope, current, review, base, synonyms)
+
+    val sync = SyncModel(services, viewModelScope) { storing(it) }
+
+    fun openSettings() {
+        sync.resetCheck()
+        current.value = Screen.Settings
+    }
+
+    fun openOutgoing() = current.update { Screen.Outgoing }
     fun openIngredients() = current.update { Screen.Ingredients }
     fun openDoubt(barcode: Barcode) = current.update { Screen.Doubt(barcode) }
     fun findIngredient(name: String) = current.update { if (it is Screen.FindIngredient) it else Screen.FindIngredient(name, it) }
@@ -154,7 +205,7 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
         current.value = Screen.Backups
     }
 
-    fun openReview(barcode: Barcode) = current.update { Screen.Review(barcode) }
+    fun openReview(barcode: Barcode) = base.openDraft(barcode)
     fun openStep(barcode: Barcode, step: Step) = current.update { Screen.Review(barcode, step) }
     fun openScan() = current.update { Screen.Scan() }
     fun openTyping() = current.update { Screen.TypeCode() }
@@ -175,9 +226,14 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
             return
         }
         viewModelScope.launch {
+            val draft = drafts.find(result.barcode)
+            if (draft?.alreadyInBase == true) {
+                if (current.value == from) base.openDraft(result.barcode)
+                return@launch
+            }
             val product = services.products.find(result.barcode)
             val next = when {
-                drafts.find(result.barcode) != null -> Screen.Review(result.barcode)
+                draft != null -> Screen.Review(result.barcode)
                 product != null -> Screen.Known(product)
                 else -> Screen.Checking(result.barcode)
             }
@@ -189,16 +245,24 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
         asking?.cancel()
         asking = viewModelScope.launch {
             val result = services.off.lookup(shown.barcode)
-            val next = if (result is OffResult.Present) Screen.InOff(shown.barcode, result) else newPhoto(shown.barcode, result.status)
-            current.compareAndSet(shown, next)
+            if (result is OffResult.Present) {
+                current.compareAndSet(shown, Screen.InOff(shown.barcode, result))
+                return@launch
+            }
+            val inBase = shown.copy(off = result.status)
+            if (!current.compareAndSet(shown, inBase)) return@launch
+            val reply = base.lookup(shown.barcode)
+            val found = (reply as? Reply.Ok)?.value
+            current.compareAndSet(inBase, if (found == null) newPhoto(shown.barcode, result.status, reply.status) else Screen.InBase(found, result.status))
         }
     }
 
-    private fun newPhoto(barcode: Barcode, off: OffStatus) = Screen.TakePhoto(barcode, fromDraft = false, start = NewDraft(off))
+    private fun newPhoto(barcode: Barcode, off: OffStatus, base: BaseStatus = BaseStatus.UNCHECKED) =
+        Screen.TakePhoto(barcode, fromDraft = false, start = NewDraft(off, base))
 
     fun skipChecking() {
         asking?.cancel()
-        current.update { if (it is Screen.Checking) newPhoto(it.barcode, OffStatus.UNCHECKED) else it }
+        current.update { if (it is Screen.Checking) newPhoto(it.barcode, it.off ?: OffStatus.UNCHECKED) else it }
     }
 
     fun captureAnyway() = current.update { if (it is Screen.InOff) newPhoto(it.barcode, OffStatus.PRESENT) else it }
@@ -242,7 +306,7 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
     /** Se guarda en el mismo orden que los cambios de la revisión. */
     fun deleteDraft(barcode: Barcode) = review.enqueue {
         val deleted = drafts.delete(barcode)
-        current.update { if (it is Screen.Review && it.barcode == barcode) Screen.Home else it }
+        current.update { if ((it is Screen.Review && it.barcode == barcode) || (it is Screen.DraftInBase && it.barcode == barcode)) Screen.Home else it }
         withContext(Dispatchers.IO) { deleted?.photos?.forEach { photos.delete(it.file) } }
     }
 
@@ -263,6 +327,8 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
 
     /** Al abrir la app y al guardar un borrador. Si ya está en ello, esa vuelta recoge también lo nuevo. */
     fun checkPending() {
+        base.checkPending()
+        remote.refresh()
         if (checking?.isActive == true) return
         checking = viewModelScope.launch {
             cleaning.join()
@@ -351,7 +417,7 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
     private fun newDraft(from: Screen.Crop, photo: DraftPhoto): Draft {
         val changed = from.start.changed
         val draft = if (changed == null) Draft.start(from.barcode, photo, Instant.now()) else NewVersion.labelChanged(changed, photo, Instant.now())
-        return draft.checkedInOff(from.start.off)
+        return draft.checkedInOff(from.start.off).checkedInBase(from.start.base)
     }
 
     fun removePhoto(barcode: Barcode, file: String) {
@@ -368,10 +434,13 @@ class CaptureViewModel(private val services: CaptureServices) : ViewModel() {
             photos.delete(from.file)
         }
         if ((from is Screen.Known && from.opening) || (from is Screen.Doubt && from.opening)) return
+        if ((from is Screen.InBase && from.working) || (from is Screen.DraftInBase && from.working && from.found != null)) return
+        if (from is Screen.InConflict && from.working && from.found != null) return
         if (from is Screen.Backups && backup.state.value == BackupState.Working) return
         if (from is Screen.Checking) asking?.cancel()
         current.value = when (from) {
             is Screen.TypeCode -> Screen.Scan()
+            is Screen.InConflict -> Screen.Outgoing
             is Screen.Photos -> Screen.Review(from.barcode)
             is Screen.FindIngredient -> from.from
             is Screen.TakePhoto -> if (from.fromDraft) Screen.Photos(from.barcode) else Screen.Home
